@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartFX Trading Hub | Free Forex EAs, MT5 Indicators and TradingView Scripts</title>
-<meta name="description" content="Free Forex Expert Advisors (EAs), MT5 indicators and TradingView Pine Script indicators by SmartFX Trading Hub. Download, install and follow on TikTok and Telegram.">
+<title>SmartFX Trading Hub | Free Forex Course, EAs, MT5 Indicators and TradingView Scripts</title>
+<meta name="description" content="Free Forex course from zero to pro, trading tips and guides, Expert Advisors (EAs), MT4/MT5 indicators and TradingView Pine Script by SmartFX Trading Hub.">
 <style>
 :root{--bg:#0b0f17;--card:#131a26;--line:#222c3d;--text:#e8edf5;--muted:#8d9ab0;--accent:#19d3a2;--accent2:#3b82f6;--warn:#f5b84b}
 *{box-sizing:border-box}
@@ -13,9 +13,9 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{font-weight:800;font-size:1.2rem}.logo span{color:var(--accent)}
-nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;color:var(--muted)}
+nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.logo{font-weight:800;font-size:1.2rem;flex:none}.logo span{color:var(--accent)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:.95rem;color:var(--muted)}
 nav ul a:hover{color:var(--text)}
 .hero{padding:72px 0 56px;text-align:center;background:radial-gradient(600px 300px at 50% 0,rgba(25,211,162,.14),transparent)}
 .badge{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:var(--accent);font-size:.8rem;margin-bottom:18px}
@@ -48,6 +48,7 @@ h2{font-size:1.7rem;margin:0 0 6px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .step .n{width:32px;height:32px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-weight:700;margin-bottom:10px}
 .step h3{margin:0 0 8px}.step ol{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.step p{margin:0;color:var(--muted);font-size:.92rem}
 .contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .contact a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;align-items:center;gap:16px}
 .contact svg{width:44px;height:44px;flex:none}
@@ -55,6 +56,7 @@ h2{font-size:1.7rem;margin:0 0 6px}
 .contact b{font-size:1.1rem}
 .risk{background:rgba(245,184,75,.08);border:1px solid rgba(245,184,75,.35);border-radius:14px;padding:18px 22px;color:#e9cf9b;font-size:.9rem}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.85rem;text-align:center}
+footer a{margin:0 8px}footer a:hover{color:var(--text)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
 .modal.open{display:flex}
 .mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:680px;width:100%;max-height:85vh;display:flex;flex-direction:column}
@@ -75,7 +77,30 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .list .actions{grid-column:2;grid-row:1/span 3}
 @media(max-width:640px){.list .card{grid-template-columns:1fr}.list .actions{grid-column:1;grid-row:auto}}
 [hidden]{display:none!important}
-.step p{margin:0;color:var(--muted);font-size:.92rem}
+.pg{display:none}
+.pg:target{display:block}
+main:has(.pg:target) #home{display:none}
+
+nav ul{overflow-x:auto;white-space:nowrap}
+nav ul a.on{color:var(--accent)}
+.quote{font-size:1.25rem;line-height:1.6;border-left:3px solid var(--accent);padding:6px 0 6px 18px;margin:0 0 22px;color:var(--text);font-style:italic}
+.feat{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.feat:hover{border-color:var(--accent)}
+.feat h3{margin:0 0 6px}.feat p{margin:0;color:var(--muted);font-size:.92rem}
+.feat .ic{font-size:1.5rem;margin-bottom:6px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.wk .n{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em}
+.wk h3{margin:2px 0 6px}.wk p{margin:0;color:var(--muted);font-size:.92rem}
+.tips{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.tips li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:#cfd8e6;font-size:.95rem}
+.tips b{color:var(--accent)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
+.pagehead{padding:44px 0 8px;background:radial-gradient(600px 220px at 50% 0,rgba(25,211,162,.10),transparent)}
+.pagehead h1{font-size:clamp(1.7rem,4vw,2.4rem)}
+.pagehead p{color:var(--muted);margin:0}
+
 </style>
 </head>
 <body>
@@ -83,28 +108,36 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="#top">Smart<span>FX</span> Hub</a>
-      <ul>
-        <li><a href="#downloads">Downloads</a></li>
-        <li><a href="#install">Install</a></li>
-        <li><a href="#contact">Contact</a></li>
+      <a class="logo" href="#home">Smart<span>FX</span> Hub</a>
+      <ul id="menu">
+        <li><a href="#home" data-p="home">Home</a></li>
+        <li><a href="#course" data-p="course">Free Course</a></li>
+        <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
+        <li><a href="#downloads" data-p="downloads">Downloads</a></li>
+        <li><a href="#install" data-p="install">Install</a></li>
+        <li><a href="#contact" data-p="contact">Contact</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main id="top">
-  <div class="hero">
+
+  <!-- ============ HOME ============ -->
+  <div id="home">
+  <div class="hero" id="hero">
     <div class="wrap">
-      <span class="badge">Forex · EA · Indicators</span>
-      <h1>Free trading tools,<br>ready to download</h1>
-      <p>Expert Advisors for MT4/MT5, custom indicators and TradingView Pine Script. As shown on my TikTok, updated regularly.</p>
+      <span class="badge">Forex · Course · EA · Indicators</span>
+      <h1>Learn to trade.<br>Free tools. Free course.</h1>
+      <p>From your first candle to your own trading plan. Free strategies, Expert Advisors for MT4/MT5, indicators and TradingView scripts, all in one place.</p>
       <div class="cta">
-        <a class="btn primary" href="#downloads">Browse downloads</a>
+        <a class="btn primary" href="#course">Start the free course</a>
+        <a class="btn" href="#downloads">Browse downloads</a>
         <a class="btn" id="tiktokBtn" href="#" target="_blank" rel="noopener">Watch on TikTok</a>
         <a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">Join Telegram</a>
       </div>
       <div class="stats">
+        <div><b>8</b>Week course</div>
         <div><b id="statCount">0</b>Tools available</div>
         <div><b>Free</b>No sign-up</div>
         <div><b>Demo first</b>Always test safely</div>
@@ -112,21 +145,40 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     </div>
   </div>
 
-  <section id="about">
+  <div id="about">
+  <section>
     <div class="wrap">
+      <h2>You don't need to win today</h2>
+      <p class="quote">Every skilled trader started at zero. They opened a chart and understood nothing, lost trades and doubted themselves. The ones who made it did one thing: they kept learning and never gave up.</p>
+      <p class="sub">So don't chase quick money. Chase skill. Learn today, protect your money, and come back a little better tomorrow. Do that for a year and you will not recognise yourself. Your first goal is not to get rich. It is to still be trading next year.</p>
       <h2>Trade with discipline, not hope</h2>
-      <p class="sub">Every skilled trader started at zero. You don't need to win today. You need to learn today, protect your money and come back better tomorrow.</p>
+      <p class="sub">Three rules to build everything on.</p>
       <div class="steps">
-        <div class="step"><h3>Manage your risk</h3><p>Risk 1% or less on a trade, always use a stop loss, and set a daily loss limit.</p></div>
-        <div class="step"><h3>Respect the market</h3><p>It owes you nothing. Wait for your setup and accept a loss when it comes.</p></div>
-        <div class="step"><h3>Don't gamble</h3><p>No revenge trades, no doubling down, no money you can't afford to lose.</p></div>
+        <div class="step"><h3>Manage your risk</h3><p>Risk 1% or less on a trade, always use a stop loss, and set a daily loss limit. Protecting your account comes before making profit.</p></div>
+        <div class="step"><h3>Respect the market</h3><p>It owes you nothing. Wait for your setup, follow your rules and accept a loss as a normal cost of business.</p></div>
+        <div class="step"><h3>Don't gamble</h3><p>No revenge trades, no doubling down, no money you can't afford to lose. Trading is a plan with an edge. Gambling is hope.</p></div>
       </div>
-      <h2 style="margin-top:40px">Free course: zero to pro</h2>
-      <p class="sub">Eight weekly lessons from the basics to your own trading plan, with practice each week.</p>
-      <p class="cta"><a class="btn primary" href="smartfx-course.pdf" download>Download the course (PDF)</a><a class="btn" href="#downloads">Free strategies and tools</a></p>
-      <h2 style="margin-top:40px">About SmartFX</h2>
-      <p class="sub">My goal is to learn, grow and help new traders, with free strategies in one place.</p>
-      <p class="sub">I share trading tools on my TikTok channel and make them free to download here.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2>Everything in one place</h2>
+      <p class="sub">Pick where you want to go.</p>
+      <div class="grid">
+        <a class="feat" href="#course"><div class="ic">🎓</div><h3>Free course: zero to pro</h3><p>8 weekly lessons with practice, checklists and a PDF you can keep.</p></a>
+        <a class="feat" href="#guides"><div class="ic">💡</div><h3>Tips &amp; guides</h3><p>Beginner guides, daily routine, mistakes to avoid and quick answers.</p></a>
+        <a class="feat" href="#downloads"><div class="ic">📈</div><h3>Free downloads</h3><p>TradingView indicators, MT4 and MT5 Expert Advisors and tools.</p></a>
+        <a class="feat" href="#install"><div class="ic">🛠️</div><h3>How to install</h3><p>Step-by-step setup for TradingView, MT4 and MT5 in two minutes.</p></a>
+        <a class="feat" href="#contact"><div class="ic">💬</div><h3>Follow &amp; contact</h3><p>TikTok, Telegram and WhatsApp. Ask a question or request a custom tool.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2>About SmartFX</h2>
+      <p class="sub">My goal is to learn, grow and help new traders find all the strategies for free, in one place. I share trading tools on my TikTok channel and make them free to download here.</p>
       <div class="steps">
         <div class="step"><h3>My vision</h3><p>To help traders turn their own strategy into a clear, testable tool, without needing to know how to code.</p></div>
         <div class="step"><h3>Custom indicators</h3><p>Tell me your rules and I can build a TradingView, MT4 or MT5 indicator around them.</p></div>
@@ -135,8 +187,99 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
       <p class="cta" style="margin-top:28px"><a class="btn primary" href="#contact">Request a custom tool</a></p>
     </div>
   </section>
+  </div>
+  </div>
 
-  <section id="downloads">
+  <!-- ============ COURSE ============ -->
+  <section class="pg" id="course" style="padding-top:0">
+    <div class="pagehead"><div class="wrap">
+      <span class="badge">Free · 8 weeks · Beginner friendly</span>
+      <h1>SmartFX Forex Course: Zero to Pro</h1>
+      <p>One lesson a week. Learn, practise on demo, build your own plan.</p>
+    </div></div>
+    <div class="wrap" style="padding-top:28px">
+      <p class="cta" style="justify-content:flex-start;margin-bottom:28px"><a class="btn primary" href="smartfx-course.pdf" download>Download the full course (PDF)</a><a class="btn" href="#guides">Tips &amp; guides</a><a class="btn" href="#downloads">Free tools</a></p>
+      <div class="grid">
+        <div class="wk"><div class="n">WEEK 1</div><h3>How Forex works</h3><p>Currency pairs, pips, lots, spread and leverage. Open a demo account.</p></div>
+        <div class="wk"><div class="n">WEEK 2</div><h3>Reading charts</h3><p>Candlesticks, timeframes, support and resistance zones.</p></div>
+        <div class="wk"><div class="n">WEEK 3</div><h3>Trend and structure</h3><p>Higher highs and lows, ranges, breaks of structure and pullbacks.</p></div>
+        <div class="wk"><div class="n">WEEK 4</div><h3>Indicators and tools</h3><p>Moving averages, RSI and ATR. Keep your chart clean.</p></div>
+        <div class="wk"><div class="n">WEEK 5</div><h3>Risk management</h3><p>The 1% rule, position sizing, stop loss, reward-to-risk and loss limits.</p></div>
+        <div class="wk"><div class="n">WEEK 6</div><h3>Building a strategy</h3><p>Write clear entry, exit and invalidation rules on one page.</p></div>
+        <div class="wk"><div class="n">WEEK 7</div><h3>Backtesting and journal</h3><p>Test 50+ trades honestly, track win rate and average R.</p></div>
+        <div class="wk"><div class="n">WEEK 8</div><h3>Psychology and your plan</h3><p>Handle fear, greed and revenge trading. Write your trading plan.</p></div>
+      </div>
+      <h2 style="margin-top:40px">How to get the most from it</h2>
+      <ul class="tips" style="margin-top:14px">
+        <li><b>Practise on demo</b> for all 8 weeks. Go live only after Week 8, with a small size.</li>
+        <li><b>Do the tasks.</b> Each week ends with a practice task, a checklist and a 3-question self-test.</li>
+        <li><b>Keep a journal</b> from day one. The PDF includes a trade journal and a trading plan template.</li>
+        <li><b>Plan 3 to 5 hours a week.</b> Consistency beats cramming.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ TIPS & GUIDES ============ -->
+  <section class="pg" id="guides" style="padding-top:0">
+    <div class="pagehead"><div class="wrap">
+      <span class="badge">Learn · Tips · Guides</span>
+      <h1>Forex Tips &amp; Guides</h1>
+      <p>Straight answers for new traders. Short, practical and free.</p>
+    </div></div>
+    <div class="wrap" style="padding-top:28px">
+      <h2>Start here</h2>
+      <p class="sub">The basics in plain words.</p>
+      <div class="grid">
+        <div class="wk"><h3>What is Forex?</h3><p>The market where currencies are traded, open 24 hours a day, five days a week. You buy one currency and sell another, like EUR/USD.</p></div>
+        <div class="wk"><h3>Pips, lots and spread</h3><p>A pip is a tiny price move, a lot is your trade size, and the spread is the cost of entering. Start with 0.01 lots.</p></div>
+        <div class="wk"><h3>Demo before live</h3><p>Use a demo account until you follow your rules for 8 weeks in a row. Practise is free, mistakes are not.</p></div>
+        <div class="wk"><h3>Pick a broker carefully</h3><p>Choose a regulated broker with clear fees and easy withdrawals. Never send money to anyone promising guaranteed profit.</p></div>
+      </div>
+
+      <h2 style="margin-top:40px">10 tips for new traders</h2>
+      <ul class="tips" style="margin-top:14px">
+        <li><b>1. Risk 1% or less.</b> Small losses keep you in the game.</li>
+        <li><b>2. Always use a stop loss.</b> Decide it before you enter and never move it further away.</li>
+        <li><b>3. Trade with the higher-timeframe trend.</b> Find direction on H4 or Daily, entries on H1 or lower.</li>
+        <li><b>4. Master one setup.</b> Do one thing well before adding more.</li>
+        <li><b>5. Write your rules down.</b> If it is not written, it is a feeling.</li>
+        <li><b>6. Keep a journal.</b> Record every trade with a screenshot and how you felt.</li>
+        <li><b>7. Set a daily loss limit.</b> Hit it and walk away.</li>
+        <li><b>8. Avoid trading around big news</b> until you understand spreads and volatility.</li>
+        <li><b>9. Ignore get-rich-quick promises.</b> Real skill takes months, not days.</li>
+        <li><b>10. Review weekly.</b> Fix one mistake at a time.</li>
+      </ul>
+
+      <h2 style="margin-top:40px">Common beginner mistakes</h2>
+      <ul class="tips" style="margin-top:14px">
+        <li><b>Over-leveraging:</b> using a huge lot size on a small account.</li>
+        <li><b>Revenge trading:</b> entering again straight after a loss to win it back.</li>
+        <li><b>Too many indicators:</b> a cluttered chart gives mixed signals. Use two or three.</li>
+        <li><b>Moving the stop loss</b> because you hope price will come back.</li>
+        <li><b>Skipping the demo</b> and learning with real money.</li>
+      </ul>
+
+      <h2 style="margin-top:40px">A simple daily routine</h2>
+      <div class="steps" style="margin-top:14px">
+        <div class="step"><h3>Before</h3><p>Check the Daily and H4 trend, mark key zones, note any news, and set your loss limit for the day.</p></div>
+        <div class="step"><h3>During</h3><p>Trade only your setup. Risk 1%. Set stop loss and target. Then leave the trade alone.</p></div>
+        <div class="step"><h3>After</h3><p>Log the trade, take a screenshot, write one lesson, then close the platform.</p></div>
+      </div>
+
+      <h2 style="margin-top:40px">Quick answers</h2>
+      <div style="margin-top:14px">
+        <details><summary>How much money do I need to start?</summary><p>You can start learning with a free demo account. When you go live, only use money you can afford to lose and start small, with micro lots (0.01).</p></details>
+        <details><summary>Which timeframe is best for beginners?</summary><p>Use H4 or Daily to find direction and H1 or M30 for entries. Very low timeframes are noisy and harder to trade.</p></details>
+        <details><summary>Can an EA make money for me automatically?</summary><p>No EA is guaranteed to profit. Treat every EA as a tool to test. Run it on demo first, understand its rules and risk, and never trust promises of guaranteed returns.</p></details>
+        <details><summary>How long does it take to become consistent?</summary><p>It differs for everyone, but expect many months of practice. Following the 8-week course and then forward testing on demo is a solid start.</p></details>
+        <details><summary>Are your tools really free?</summary><p>Yes. Everything on this site is free to download, no sign-up needed. It is for education only and is not financial advice.</p></details>
+      </div>
+      <p class="cta" style="justify-content:flex-start;margin-top:28px"><a class="btn primary" href="#course">Start the free course</a><a class="btn" href="#downloads">Get free tools</a></p>
+    </div>
+  </section>
+
+  <!-- ============ DOWNLOADS ============ -->
+  <section class="pg" id="downloads">
     <div class="wrap">
       <h2>Downloads</h2>
       <p class="sub">Check the version and date before installing. Always test on a demo account first.</p>
@@ -145,7 +288,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     </div>
   </section>
 
-  <section id="install">
+  <!-- ============ INSTALL ============ -->
+  <section class="pg" id="install">
     <div class="wrap">
       <h2>How to install</h2>
       <p class="sub">Takes about two minutes.</p>
@@ -160,12 +304,13 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     </div>
   </section>
 
-  <section id="contact">
+  <!-- ============ CONTACT ============ -->
+  <section class="pg" id="contact">
     <div class="wrap">
       <h2>Follow and contact</h2>
-      <p class="sub">Tap an icon to open the app.</p>
+      <p class="sub">Tap an icon to open the app. Questions, feedback or a custom tool request are welcome.</p>
       <div class="contact">
-        <a id="tiktokCard" href="#" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><g transform="translate(6.5 6) scale(.8)"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.9 -.9)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55" transform="translate(.9 .9)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fff"/></g></svg><b>TikTok</b></a>
+        <a id="tiktokCard" href="#" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><g transform="translate(6.5 6) scale(.8)"><path id="ttp" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.9 -.9)"/><use href="#ttp" fill="#FE2C55" transform="translate(.9 .9)"/><use href="#ttp" fill="#fff"/></g></svg><b>TikTok</b></a>
         <a id="tgCard" href="#" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><b>Telegram</b></a>
         <a id="waCard" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16 6.4a9.5 9.5 0 0 0-8.2 14.3L6.5 25.5l4.9-1.3A9.5 9.5 0 1 0 16 6.4z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path fill="#fff" d="M12.4 11.4c.3-.4.9-.4 1.2 0l.9 1.8c.1.3.1.6-.1.8l-.6.7c.8 1.5 1.9 2.6 3.4 3.3l.7-.7c.2-.2.5-.3.8-.1l1.8.9c.4.2.5.8.1 1.2-.6.8-1.6 1.2-2.6 1-3.500-.9-5.900-3.400-6.700-6.500-.1-1 .3-1.900 1.100-2.400z"/></svg><b>WhatsApp</b></a>
       </div>
@@ -179,7 +324,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   </section>
 </main>
 
-<footer>© <span id="yr"></span> SmartFX Trading Hub</footer>
+<footer>
+  <div><a href="#home">Home</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#downloads">Downloads</a><a href="#install">Install</a><a href="#contact">Contact</a></div>
+  <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub</div>
+</footer>
 <div class="modal" id="modal" aria-hidden="true">
   <div class="mbox" role="dialog" aria-modal="true">
     <div class="mhead"><h3 id="mTitle"></h3><button class="mclose" id="mClose" aria-label="Close">&times;</button></div>
@@ -251,7 +399,6 @@ How to install
 Risk note
 Test on a demo account first.`
   },
-
   {
     name: "My MT4 EA (replace me)",
     type: "MT4 EA",
@@ -275,7 +422,6 @@ How to install
 Risk note
 Test on a demo account first.`
   },
-
   {
     name: "CRT Retest Strategy",
     type: "TradingView",
@@ -398,11 +544,11 @@ function render(){
 }
 render();
 
-const pages=["home","downloads","install","contact"];
+const pages=["home","course","guides","downloads","install","contact"];
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
-  document.querySelector(".hero").hidden = $("about").hidden = h!=="home";
-  pages.slice(1).forEach(id=>$(id).hidden = h!==id);
+  document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
+  document.title = (h==="home"?"":h.charAt(0).toUpperCase()+h.slice(1)+" | ")+"SmartFX Trading Hub";
   window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);
