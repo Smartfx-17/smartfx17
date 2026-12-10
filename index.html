@@ -194,29 +194,39 @@ Test on a demo account first.`,
   },
 
   {
-    name: "Example Indicator (replace me)",
+    name: "CRT Retest Strategy",
     type: "TradingView",
     version: "1.0",
     date: "2026-12-10",
-    desc: "Short summary shown on the card.",
-    file: "downloads/example-indicator.pine.txt",
-    copy: true,                       // shows "Copy code" button
+    desc: "4H candle range theory: liquidity sweep, then break, retest and confirmation.",
+    file: "downloads/crt-retest-strategy.pine.txt",
+    copy: true,
     details: `What it does
-Explain the indicator in plain words here.
+A TradingView strategy that finds a 4H sweep candle, then waits for a break, retest and confirmation on your chart.
+
+Setups (completed 4H candles)
+- Buy: red candle, then a green candle that sweeps its low and closes inside its body, without passing its high.
+- Sell: green candle, then a red candle that sweeps its high and closes inside its body, without passing its low.
+- By default the sweep candle is at most 70% of the size of the candle before it.
+
+Entry
+The sweep candle high and low form a box. Price must close outside it in the trade direction, close back inside, then close outside again. Entry is at the next candle open. By default, touching the other side of the box first cancels the setup.
+
+Stop loss and take profit
+- Stop: beyond the retest swing plus a 0.2 ATR buffer (at least 0.8 ATR away). Trades needing more than 4 ATR are skipped.
+- Target: 1:1 risk to reward by default.
+- Risk: 3% of equity per trade by default. This is high; lower it in the settings.
 
 How to use
-1. Add it to your chart.
-2. Choose the timeframe.
-3. Wait for the signal.
+1. Tap Copy code and paste it into the Pine Editor.
+2. Click Add to chart.
+3. Use a 1H or 30M chart for entries.
 
-Settings
-- Length: how many candles it looks at.
-- Colors: change in the Style tab.
+Extras
+Optional daily EMA and session filters, alerts, and a last 10 trades table.
 
 Risk note
-Test on a demo account first.`,
-    guide: "downloads/guides/example-indicator-guide.pdf"   // optional PDF for "Download guide"
-    // detailsFile: "downloads/guides/example.txt"          // optional: load details text from a file instead
+For education only. Backtest results do not guarantee future results. Test on a demo account first.`
   }
 ];
 /* ============================================ */
@@ -245,6 +255,29 @@ async function copyCode(file){
     showToast("Code copied");
   }catch(e){showToast("Copy failed, use Download")}
 }
+
+function openDetails(t){
+  $("mTitle").textContent=t.name+"  v"+t.version;
+  const body=$("mBody"), foot=$("mFoot"); foot.innerHTML="";
+  const show=txt=>{
+    body.textContent=txt;
+    const dl=document.createElement("button"); dl.className="btn sm"; dl.textContent="Download details (.txt)";
+    dl.onclick=()=>{const u=URL.createObjectURL(new Blob([t.name+" v"+t.version+"\n\n"+txt],{type:"text/plain"}));
+      const l=document.createElement("a"); l.href=u; l.download=(t.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"))+"-details.txt"; l.click(); URL.revokeObjectURL(u)};
+    foot.appendChild(dl);
+    if(t.guide){const g=document.createElement("a"); g.className="btn primary sm"; g.textContent="Download guide (PDF)"; g.href=t.guide; g.setAttribute("download",""); foot.appendChild(g)}
+    if(t.codeFile){const c=document.createElement("a"); c.className="btn sm"; c.textContent="Download source code"; c.href=t.codeFile; c.setAttribute("download",""); foot.appendChild(c)}
+    const f=document.createElement("a"); f.className="btn sm"; f.textContent="Download tool"; f.href=t.file; f.setAttribute("download",""); foot.appendChild(f);
+  };
+  if(t.details){show(t.details)}
+  else if(t.detailsFile){body.textContent="Loading..."; fetch(t.detailsFile).then(r=>{if(!r.ok)throw 0;return r.text()}).then(show).catch(()=>{body.textContent="Details not available yet."})}
+  else{show(t.desc)}
+  $("modal").classList.add("open");
+}
+function closeDetails(){$("modal").classList.remove("open")}
+$("mClose").onclick=closeDetails;
+$("modal").onclick=e=>{if(e.target.id==="modal")closeDetails()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails()});
 
 function render(){
   $("filters").innerHTML = "";
