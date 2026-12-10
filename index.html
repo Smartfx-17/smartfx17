@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartFX17 | Free TradingView Indicators and MT5 EAs</title>
+<meta name="description" content="Free trading indicators and MT5 Expert Advisors by SmartFX17. Download, install, and follow on TikTok.">
+<style>
+:root{--bg:#0b0f14;--card:#121923;--line:#1f2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#19d3b1;--acc2:#2962ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#0f2a2e 0%,transparent 60%),var(--bg);color:var(--txt);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:800;font-size:20px;letter-spacing:.3px}.logo b{color:var(--acc)}
+nav a.link{color:var(--mut);margin-left:20px;font-size:15px}nav a.link:hover{color:var(--txt)}
+.hero{text-align:center;padding:64px 0 40px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.1;font-weight:800}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:560px;margin:16px auto 28px;font-size:18px}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;border:1px solid var(--line);cursor:pointer;font-size:15px;background:var(--card);color:var(--txt);transition:.15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.btn.main{background:var(--acc);color:#04130f;border-color:var(--acc)}
+.btn.sm{padding:8px 14px;font-size:14px}
+h2{font-size:28px;margin:48px 0 6px}.sub{color:var(--mut);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:20px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#0e2a2a;color:var(--acc);border:1px solid #14403f}
+.badge.tv{background:#101d3d;color:#7da2ff;border-color:#1c3270}
+.badge.mt{background:#2a1d0c;color:#ffb347;border-color:#4a3315}
+.meta{color:var(--mut);font-size:13px}
+.card p{color:#b7c2d0;font-size:15px}
+.card ul{margin:0 0 0 18px;color:var(--mut);font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 56px;position:relative;color:#b7c2d0;font-size:15px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#04130f;font-weight:800;display:grid;place-items:center}
+.step b{color:var(--txt)}
+.warn{margin-top:40px;padding:16px 18px;border:1px solid #4a3315;background:#1c150b;border-radius:12px;color:#d9b98a;font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:28px 0;color:var(--mut);font-size:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--acc);color:#04130f;padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#">Smart<b>FX17</b></a>
+    <div><a class="link" href="#downloads">Downloads</a><a class="link" href="#install">How to install</a><a class="link" id="navTt" href="#" target="_blank" rel="noopener">TikTok</a></div>
+  </nav>
+
+  <section class="hero">
+    <h1>Trading tools I use,<br><span>free to download</span></h1>
+    <p>TradingView indicators and MT5 Expert Advisors, shown on my TikTok channel and updated regularly.</p>
+    <a class="btn main" href="#downloads">Get the downloads</a>
+    <a class="btn" id="heroTt" href="#" target="_blank" rel="noopener">Watch on TikTok</a>
+  </section>
+
+  <section id="downloads">
+    <h2>Downloads</h2>
+    <p class="sub">Always the latest version. Check the version number and date before you install.</p>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="install">
+    <h2>How to install</h2>
+    <p class="sub">Takes about two minutes.</p>
+    <div class="steps">
+      <div class="step"><b>TradingView indicator.</b> Press "Copy code", open the Pine Editor at the bottom of your chart, paste, then click "Add to chart".</div>
+      <div class="step"><b>MT5 Expert Advisor.</b> Download the file, in MT5 go to File, Open Data Folder, MQL5, Experts, and paste it there. Restart MT5.</div>
+      <div class="step"><b>Turn it on.</b> Drag the EA onto a chart and allow Algo Trading. Test on a demo account first.</div>
+    </div>
+  </section>
+
+  <div class="warn"><b>Risk warning:</b> Everything here is for education only and is not financial advice. Trading is risky and you can lose money. Past results do not promise future results. Always test on a demo account first.</div>
+
+  <footer>&copy; <span id="yr"></span> SmartFX17. Follow on <a id="ftTt" href="#" target="_blank" rel="noopener" style="color:var(--acc)">TikTok</a></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   EDIT THIS PART TO UPDATE THE WEBSITE
+   ===================================================== */
+const SITE = {
+  tiktok: "https://www.tiktok.com/@itsyourstory4"   // change to your real TikTok link
+};
+
+/* Add a new item or change version / date / file / notes. Newest on top. */
+const DOWNLOADS = [
+  {
+    name: "ORB 3-Setup Indicator",
+    platform: "TradingView",              // "TradingView" or "MT5"
+    version: "1.0",
+    date: "2026-12-10",
+    description: "Opening Range Breakout with three setups: Breakout, Retest and Fakeout. Draws Entry, SL and TP1-TP3, and keeps a trade history table.",
+    notes: ["15 or 30 minute opening range", "Trade history table with total R", "Alerts for every setup"],
+    file: "downloads/ORB-3Setup.pine",     // put the file in the downloads folder
+    copyCode: true                         // shows a "Copy code" button for Pine scripts
+  },
+  {
+    name: "Trendline Breakout EA",
+    platform: "MT5",
+    version: "0.1",
+    date: "2026-12-10",
+    description: "MT5 Expert Advisor: 1H trendline breakout and retest strategy. Test on a demo account first.",
+    notes: ["Works on MT5", "Backtest in Strategy Tester before using"],
+    file: "downloads/TrendlineBreakout-EA.ex5",
+    copyCode: false
+  }
+];
+/* ===================================================== */
+
+const $ = id => document.getElementById(id);
+["navTt","heroTt","ftTt"].forEach(i => $(i).href = SITE.tiktok);
+$("yr").textContent = new Date().getFullYear();
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
+
+async function copyCode(file){
+  try{
+    const r = await fetch(file); if(!r.ok) throw 0;
+    await navigator.clipboard.writeText(await r.text());
+    toast("Code copied. Paste it into the Pine Editor.");
+  }catch(e){ toast("Could not copy. Use the Download button instead."); }
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("list").innerHTML = DOWNLOADS.map((d,i) => `
+  <article class="card">
+    <div class="badges">
+      <span class="badge ${d.platform==="MT5"?"mt":"tv"}">${esc(d.platform)}</span>
+      <span class="badge">v${esc(d.version)}</span>
+    </div>
+    <h3>${esc(d.name)}</h3>
+    <div class="meta">Updated ${esc(d.date)}</div>
+    <p>${esc(d.description)}</p>
+    <ul>${(d.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
+    <div class="actions">
+      <a class="btn main sm" href="${esc(d.file)}" download>Download</a>
+      ${d.copyCode?`<button class="btn sm" data-i="${i}">Copy code</button>`:""}
+    </div>
+  </article>`).join("");
+
+document.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => copyCode(DOWNLOADS[b.dataset.i].file));
+</script>
+</body>
+</html>
