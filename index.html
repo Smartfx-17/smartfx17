@@ -74,6 +74,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .list h3,.list p,.list .meta{grid-column:1}
 .list .actions{grid-column:2;grid-row:1/span 3}
 @media(max-width:640px){.list .card{grid-template-columns:1fr}.list .actions{grid-column:1;grid-row:auto}}
+[hidden]{display:none!important}
+.step p{margin:0;color:var(--muted);font-size:.92rem}
 </style>
 </head>
 <body>
@@ -109,6 +111,19 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
       </div>
     </div>
   </div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>About SmartFX</h2>
+      <p class="sub">I share trading tools on my TikTok channel and make them free to download here.</p>
+      <div class="steps">
+        <div class="step"><h3>My vision</h3><p>To help traders turn their own strategy into a clear, testable tool, without needing to know how to code.</p></div>
+        <div class="step"><h3>Custom indicators</h3><p>Tell me your rules and I can build a TradingView, MT4 or MT5 indicator around them.</p></div>
+        <div class="step"><h3>Custom EAs</h3><p>I can turn your entry, exit and risk rules into an MT4 or MT5 Expert Advisor you can test on demo.</p></div>
+      </div>
+      <p class="cta" style="margin-top:28px"><a class="btn primary" href="#contact">Request a custom tool</a></p>
+    </div>
+  </section>
 
   <section id="downloads">
     <div class="wrap">
@@ -371,6 +386,16 @@ function render(){
   });
 }
 render();
+
+const pages=["home","downloads","install","contact"];
+function route(){
+  let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
+  document.querySelector(".hero").hidden = $("about").hidden = h!=="home";
+  pages.slice(1).forEach(id=>$(id).hidden = h!==id);
+  window.scrollTo({top:0,behavior:"instant"});
+}
+window.addEventListener("hashchange",route);
+route();
 </script>
 </body>
 </html>
