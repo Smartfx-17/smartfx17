@@ -77,6 +77,20 @@ footer a{margin:0 8px}footer a:hover{color:var(--text)}
 .list .actions{grid-column:2;grid-row:1/span 3}
 @media(max-width:640px){.list .card{grid-template-columns:1fr}.list .actions{grid-column:1;grid-row:auto}}
 [hidden]{display:none!important}
+.revsum{flex-direction:row;align-items:center;gap:20px;margin-bottom:22px}
+.revsum .big{font-size:2.6rem;font-weight:800;color:var(--accent)}
+.stars{color:var(--warn);letter-spacing:2px;font-size:1.2rem}
+.revgrid{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;align-items:start}
+@media(max-width:760px){.revgrid{grid-template-columns:1fr}}
+.rate{border:0;padding:0;margin:0;display:flex;flex-direction:row-reverse;justify-content:flex-end}
+.rate input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.rate label{font-size:2rem;line-height:1;color:var(--line);cursor:pointer;padding:0 2px;font-weight:400}
+.rate input:checked~label,.rate label:hover,.rate label:hover~label{color:var(--warn)}
+.rate input:focus-visible+label{outline:2px solid var(--accent)}
+.revlist{display:grid;gap:12px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.rev .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rev p{margin:0;color:#cfd8e6;font-size:.95rem;white-space:pre-line;overflow-wrap:anywhere}
 .form{display:grid;gap:16px;position:relative}
 .form label{display:grid;gap:6px;font-weight:600;font-size:.92rem}
 .form input,.form select,.form textarea{font:inherit;font-weight:400;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
@@ -119,6 +133,7 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
         <li><a href="#downloads" data-p="downloads">Downloads</a></li>
         <li><a href="#course" data-p="course">Free Course</a></li>
         <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
+        <li><a href="#reviews" data-p="reviews">Reviews</a></li>
         <li><a href="#feedback" data-p="feedback">Feedback</a></li>
         <li><a href="#contact" data-p="contact">Contact</a></li>
       </ul>
@@ -286,6 +301,37 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
   </section>
 
 
+  <!-- ============ REVIEWS ============ -->
+  <section class="pg" id="reviews" style="padding-top:0">
+    <div class="pagehead"><div class="wrap">
+      <span class="badge">Community</span>
+      <h1>Reviews &amp; Ratings</h1>
+      <p>Rate the free course and tools, and read what other traders say.</p>
+    </div></div>
+    <div class="wrap" style="padding-top:28px">
+      <div class="revsum card" id="revSum"><div class="big" id="revAvg">-</div><div><div class="stars" id="revStars"></div><div class="meta" id="revCount">Loading...</div></div></div>
+      <div class="revgrid">
+        <form id="revForm" class="form card" novalidate>
+          <h3>Leave a review</h3>
+          <fieldset class="rate" aria-label="Rating">
+            <input type="radio" name="rating" id="r5" value="5"><label for="r5" title="5 stars">★</label>
+            <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
+            <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
+            <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
+            <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
+          </fieldset>
+          <label>Name (optional)<input name="name" type="text" maxlength="40" placeholder="Anonymous"></label>
+          <label>Your comment<textarea name="comment" rows="4" maxlength="500" required placeholder="What did you like? What can be better?"></textarea></label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <button class="btn primary" type="submit" id="revBtn">Submit review</button>
+          <p class="meta" id="revMsg" role="status"></p>
+          <p class="meta">Reviews appear after I approve them. Please be respectful and don't post links or personal details.</p>
+        </form>
+        <div id="revList" class="revlist"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ FEEDBACK ============ -->
   <section class="pg" id="feedback" style="padding-top:0">
     <div class="pagehead"><div class="wrap">
@@ -341,7 +387,7 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 </main>
 
 <footer>
-  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#feedback">Feedback</a><a href="#contact">Contact</a></div>
+  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#reviews">Reviews</a><a href="#feedback">Feedback</a><a href="#contact">Contact</a></div>
   <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub</div>
 </footer>
 <div class="modal" id="modal" aria-hidden="true">
@@ -357,6 +403,9 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 /* ============ EDIT THIS SECTION ============ */
 /* Feedback form: paste your Formspree form URL here (it hides your email). */
 const FEEDBACK_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
+/* Public reviews: paste your Supabase project URL and anon (public) key. */
+const REVIEWS = { url: "https://YOUR_PROJECT.supabase.co", key: "YOUR_ANON_KEY" };
 
 const LINKS = {
   tiktok:   "https://www.tiktok.com/@itsyourstory4",   // <- put your TikTok link
@@ -577,10 +626,61 @@ $("fbForm").addEventListener("submit",async e=>{
   btn.disabled=false;
 });
 
-const pages=["home","downloads","course","guides","feedback","contact"];
+/* ---------- Reviews ---------- */
+const revOn = !REVIEWS.url.includes("YOUR_PROJECT");
+const revHead = {apikey:REVIEWS.key, Authorization:"Bearer "+REVIEWS.key};
+const starStr = n => "★".repeat(n)+"☆".repeat(5-n);
+let revLoaded = false;
+function revNote(t){const d=document.createElement("div"); d.className="empty"; d.textContent=t; return d}
+async function loadReviews(){
+  revLoaded = true;
+  const box=$("revList"); box.innerHTML="";
+  if(!revOn){$("revCount").textContent="Not connected yet"; box.appendChild(revNote("Reviews are not connected yet. Check back soon.")); return}
+  try{
+    const r=await fetch(REVIEWS.url+"/rest/v1/reviews?select=name,rating,comment,created_at&approved=eq.true&order=created_at.desc&limit=100",{headers:revHead});
+    if(!r.ok) throw 0;
+    const rows=await r.json();
+    if(!rows.length){$("revAvg").textContent="-"; $("revStars").textContent=""; $("revCount").textContent="No reviews yet"; box.appendChild(revNote("Be the first to leave a review.")); return}
+    const avg=rows.reduce((a,x)=>a+x.rating,0)/rows.length;
+    $("revAvg").textContent=avg.toFixed(1);
+    $("revStars").textContent=starStr(Math.round(avg));
+    $("revCount").textContent=rows.length+(rows.length===1?" review":" reviews");
+    rows.forEach(x=>{
+      const c=document.createElement("div"); c.className="rev";
+      const top=document.createElement("div"); top.className="top";
+      const n=document.createElement("b"); n.textContent=x.name||"Anonymous";
+      const st=document.createElement("span"); st.className="stars"; st.textContent=starStr(x.rating); st.style.fontSize="1rem";
+      top.append(n,st);
+      const p=document.createElement("p"); p.textContent=x.comment;
+      const m=document.createElement("div"); m.className="meta"; m.style.marginTop="8px"; m.textContent=new Date(x.created_at).toLocaleDateString();
+      c.append(top,p,m); box.appendChild(c);
+    });
+  }catch(e){$("revCount").textContent=""; box.appendChild(revNote("Could not load reviews right now."))}
+}
+$("revForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target, msg=$("revMsg"), btn=$("revBtn");
+  const rating=+(f.rating.value||0), comment=f.comment.value.trim();
+  if(f.website.value) return;
+  if(!rating){msg.textContent="Please choose a star rating.";return}
+  if(comment.length<3){msg.textContent="Please write a short comment.";return}
+  if(!revOn){msg.textContent="Reviews are not connected yet.";return}
+  try{ if(localStorage.getItem("revSent")===new Date().toDateString()){msg.textContent="Thanks! You already sent a review today.";return} }catch(_){}
+  btn.disabled=true; msg.textContent="Sending...";
+  try{
+    const r=await fetch(REVIEWS.url+"/rest/v1/reviews",{method:"POST",headers:{...revHead,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:f.name.value.trim().slice(0,40)||null,rating,comment:comment.slice(0,500),approved:false})});
+    if(!r.ok) throw 0;
+    f.reset(); msg.textContent="Thank you! Your review will appear after approval.";
+    try{localStorage.setItem("revSent",new Date().toDateString())}catch(_){}
+  }catch(err){msg.textContent="Could not send. Please try again later."}
+  btn.disabled=false;
+});
+
+const pages=["home","downloads","course","guides","reviews","feedback","contact"];
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
   document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
+  if(h==="reviews" && !revLoaded) loadReviews();
   document.title = (h==="home"?"":h.charAt(0).toUpperCase()+h.slice(1)+" | ")+"SmartFX Trading Hub";
   window.scrollTo({top:0,behavior:"instant"});
 }
