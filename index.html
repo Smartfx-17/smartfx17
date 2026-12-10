@@ -167,6 +167,33 @@ const LINKS = {
    file: path inside your repo's downloads/ folder
    copy: true = show a "Copy code" button (for .pine / .txt code files) */
 const TOOLS = [
+    {
+    name: "ORB 3-Setup (New York and London)",
+    type: "TradingView",
+    version: "1.1",
+    date: "2026-12-10",
+    desc: "Opening range indicator with breakout, retest and fakeout signals.",
+    file: "downloads/tradingview/orb-3setup.pine.txt",
+    details: `What it does
+Marks the first 15 or 30 minutes of the New York or London session, then signals trades around that range.
+
+Setups
+- Breakout: first close outside the range.
+- Retest: price pulls back to the range edge and rejects it.
+- Fakeout: a breakout fails and closes back inside.
+
+Levels
+Shows entry, stop loss and three targets (1R, 2R, 3R). The default is one trade per day.
+
+How to use
+1. Tap Download, open the file and copy all the code.
+2. Paste it into the Pine Editor and click Add to chart.
+3. Use a chart of 15 minutes or lower.
+4. Choose New York or London in the settings.
+
+Risk note
+The history table shows simulated results, which do not guarantee future results. Test on a demo account first.`
+  },
   {
     name: "My MT5 EA (replace me)",
     type: "MT5 EA",
