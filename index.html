@@ -168,29 +168,51 @@ const LINKS = {
    copy: true = show a "Copy code" button (for .pine / .txt code files) */
 const TOOLS = [
   {
-    name: "Example EA (replace me)",
-    type: "EA",
+    name: "My MT5 EA (replace me)",
+    type: "MT5 EA",
     version: "1.0",
     date: "2026-12-10",
     desc: "Short summary: what the EA does, pairs and timeframes.",
-    file: "downloads/ea/example-ea-v1.ex5",          // compiled EA (Download button)
-    codeFile: "downloads/ea/example-ea-v1.mq5",      // optional source code (Copy code + Download source)
+    file: "downloads/mt5/my-ea.ex5",
     details: `What it does
 Explain the strategy in plain words.
 
-Best settings
-- Pair: XAUUSD
-- Timeframe: M5
-- Lot size: 0.01 per 1000 balance
+Settings
+- Pair:
+- Timeframe:
+- Lot size:
 
 How to install
-1. Copy the .ex5 file to MQL5/Experts.
-2. Restart MT5 and drag it onto the chart.
-3. Allow Algo Trading.
+1. In MT5: File, Open Data Folder, MQL5, Experts.
+2. Paste the .ex5 file there and restart MT5.
+3. Drag the EA onto a chart and allow automated trading.
 
 Risk note
-Test on a demo account first.`,
-    guide: "downloads/guides/example-ea-guide.pdf"     // optional PDF
+Test on a demo account first.`
+  },
+
+  {
+    name: "My MT4 EA (replace me)",
+    type: "MT4 EA",
+    version: "1.0",
+    date: "2026-12-10",
+    desc: "Short summary: what the EA does, pairs and timeframes.",
+    file: "downloads/mt4/my-ea.ex4",
+    details: `What it does
+Explain the strategy in plain words.
+
+Settings
+- Pair:
+- Timeframe:
+- Lot size:
+
+How to install
+1. In MT4: File, Open Data Folder, MQL4, Experts.
+2. Paste the .ex4 file there and restart MT4.
+3. Drag the EA onto a chart and allow automated trading.
+
+Risk note
+Test on a demo account first.`
   },
 
   {
@@ -293,7 +315,7 @@ function render(){
   list.forEach(t=>{
     const c=document.createElement("div"); c.className="card";
     const tag=document.createElement("div"); tag.className="tags";
-    tag.innerHTML='<span class="tag '+(t.type==="EA"?"ea":"")+'"></span>';
+    tag.innerHTML='<span class="tag '+(t.type.includes("EA")?"ea":"")+'"></span>';
     tag.firstChild.textContent=t.type;
     const h=document.createElement("h3"); h.textContent=t.name;
     const p=document.createElement("p"); p.textContent=t.desc;
