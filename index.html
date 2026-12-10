@@ -121,6 +121,25 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 .pagehead h1{font-size:clamp(1.7rem,4vw,2.4rem)}
 .pagehead p{color:var(--muted);margin:0}
 
+/* ---- Free course ---- */
+.wkbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 20px 20px;margin-bottom:18px}
+.wkbox>summary{padding:14px 0;font-size:1.1rem}
+.wkbox .n{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em;display:block}
+.wkbox .goal{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.wkbox details{background:var(--bg);margin-bottom:8px}
+.wkbox details p{color:#cfd8e6}
+.wkbox h4{margin:18px 0 8px;color:var(--accent);font-size:.95rem}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.chk li{font-size:.93rem;color:#cfd8e6}
+.chk input{margin-right:8px;accent-color:var(--accent)}
+@media print{
+ body *{visibility:hidden}
+ #course,#course *{visibility:visible}
+ #course{position:absolute;left:0;top:0;width:100%;display:block}
+ #course,#course *{color:#000!important;background:none!important;border-color:#bbb!important}
+ .noprint{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -135,6 +154,7 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
         <li><a href="#course" data-p="course">Free Course</a></li>
         <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
         <li><a href="#reviews" data-p="reviews">Reviews</a></li>
+        <li><a href="#feedback" data-p="feedback">Feedback</a></li>
         <li><a href="#contact" data-p="contact">Contact</a></li>
       </ul>
     </nav>
@@ -201,22 +221,19 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
       <p>One lesson a week. Learn, practise on demo, build your own plan.</p>
     </div></div>
     <div class="wrap" style="padding-top:28px">
-      <p class="cta" style="justify-content:flex-start;margin-bottom:28px"><a class="btn primary" href="smartfx-course.pdf" download>Download the full course (PDF)</a><a class="btn" href="#guides">Tips &amp; guides</a><a class="btn" href="#downloads">Free tools</a></p>
-      <div class="grid">
-        <div class="wk"><div class="n">WEEK 1</div><h3>How Forex works</h3><p>Currency pairs, pips, lots, spread and leverage. Open a demo account.</p></div>
-        <div class="wk"><div class="n">WEEK 2</div><h3>Reading charts</h3><p>Candlesticks, timeframes, support and resistance zones.</p></div>
-        <div class="wk"><div class="n">WEEK 3</div><h3>Trend and structure</h3><p>Higher highs and lows, ranges, breaks of structure and pullbacks.</p></div>
-        <div class="wk"><div class="n">WEEK 4</div><h3>Indicators and tools</h3><p>Moving averages, RSI and ATR. Keep your chart clean.</p></div>
-        <div class="wk"><div class="n">WEEK 5</div><h3>Risk management</h3><p>The 1% rule, position sizing, stop loss, reward-to-risk and loss limits.</p></div>
-        <div class="wk"><div class="n">WEEK 6</div><h3>Building a strategy</h3><p>Write clear entry, exit and invalidation rules on one page.</p></div>
-        <div class="wk"><div class="n">WEEK 7</div><h3>Backtesting and journal</h3><p>Test 50+ trades honestly, track win rate and average R.</p></div>
-        <div class="wk"><div class="n">WEEK 8</div><h3>Psychology and your plan</h3><p>Handle fear, greed and revenge trading. Write your trading plan.</p></div>
-      </div>
+      <p class="cta noprint" style="justify-content:flex-start;margin-bottom:12px">
+        <button class="btn primary" id="coursePrint" type="button">Print / save the course as PDF</button>
+        <button class="btn" id="courseOpen" type="button">Expand all weeks</button>
+        <a class="btn" href="#guides">Tips &amp; guides</a>
+        <a class="btn" href="#downloads">Free tools</a>
+      </p>
+      <p class="meta noprint" style="margin-bottom:22px">Education only. Not financial advice. Practise on demo for all 8 weeks.</p>
+      <div id="courseBox"></div>
       <h2 style="margin-top:40px">How to get the most from it</h2>
       <ul class="tips" style="margin-top:14px">
         <li><b>Practise on demo</b> for all 8 weeks. Go live only after Week 8, with a small size.</li>
         <li><b>Do the tasks.</b> Each week ends with a practice task, a checklist and a 3-question self-test.</li>
-        <li><b>Keep a journal</b> from day one. The PDF includes a trade journal and a trading plan template.</li>
+        <li><b>Keep a journal</b> from day one. Week 7 shows you what to record.</li>
         <li><b>Plan 3 to 5 hours a week.</b> Consistency beats cramming.</li>
       </ul>
     </div>
@@ -302,8 +319,8 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
   <section class="pg" id="reviews" style="padding-top:0">
     <div class="pagehead"><div class="wrap">
       <span class="badge">Community</span>
-      <h1>Reviews &amp; Feedback</h1>
-      <p>Rate the free course, share feedback or suggest a lesson, and read what other learners say.</p>
+      <h1>Reviews &amp; Ratings</h1>
+      <p>Rate the free course and tools, and read what other traders say.</p>
     </div></div>
     <div class="wrap" style="padding-top:28px">
       <div class="revsum card" id="revSum"><div class="big" id="revAvg">-</div><div><div class="stars" id="revStars"></div><div class="meta" id="revCount">Loading...</div></div></div>
@@ -318,14 +335,41 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
             <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
           </fieldset>
           <label>Name (optional)<input name="name" type="text" maxlength="40" placeholder="Anonymous"></label>
-          <label>Your feedback<textarea name="comment" rows="4" maxlength="500" required placeholder="What did you like? What can be better? Which lesson should I add next?"></textarea></label>
+          <label>Your comment<textarea name="comment" rows="4" maxlength="500" required placeholder="What did you like? What can be better?"></textarea></label>
           <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
           <button class="btn primary" type="submit" id="revBtn">Submit review</button>
           <p class="meta" id="revMsg" role="status"></p>
-          <p class="meta">Reviews and feedback appear after I approve them. Please be respectful and don't post links or personal details.</p>
+          <p class="meta">Reviews appear after I approve them. Please be respectful and don't post links or personal details.</p>
         </form>
         <div id="revList" class="revlist"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ FEEDBACK ============ -->
+  <section class="pg" id="feedback" style="padding-top:0">
+    <div class="pagehead"><div class="wrap">
+      <span class="badge">Your voice</span>
+      <h1>Feedback &amp; Suggestions</h1>
+      <p>Share feedback, ask a learning question or suggest a lesson.</p>
+    </div></div>
+    <div class="wrap" style="padding-top:28px;max-width:720px">
+      <form id="fbForm" class="form" novalidate>
+        <label>Name (optional)<input name="name" type="text" maxlength="80" autocomplete="name"></label>
+        <label>What is this about?
+          <select name="topic">
+            <option>Feedback on the site or tools</option>
+            <option>Suggest a lesson or topic</option>
+            <option>Question about the course</option>
+            <option>Report a problem</option>
+          </select></label>
+        <label>Your message<textarea name="message" rows="6" maxlength="3000" required placeholder="Write your idea, rules or feedback here..."></textarea></label>
+        <label>How can I reply? (optional)<input name="email" type="text" maxlength="120" placeholder="Your email or Telegram username"></label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <button class="btn primary" type="submit" id="fbBtn">Send</button>
+        <p class="meta" id="fbMsg" role="status"></p>
+        <p class="meta">Your message is sent privately to me. Don't share passwords or account details.</p>
+      </form>
     </div>
   </section>
 
@@ -360,7 +404,7 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
       <div class="steps" style="margin-bottom:32px">
         <div class="step"><h3>Ask a question</h3><p>Stuck on a lesson in the course? Ask me and I will explain it in simple words.</p></div>
         <div class="step"><h3>Suggest a lesson</h3><p>Tell me which topic you want covered next and I will consider it for the course and guides.</p></div>
-        <div class="step"><h3>Share feedback</h3><p>Leave a rating and comment on the <a href="#reviews" style="text-decoration:underline">Reviews page</a>. Please do not post account details.</p></div>
+        <div class="step"><h3>Share feedback</h3><p>Tell me what helped and what can be clearer. Please do not send account details.</p></div>
       </div>
       <div class="contact">
         <a id="tiktokCard" href="#" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><g transform="translate(6.5 6) scale(.8)"><path id="ttp" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.9 -.9)"/><use href="#ttp" fill="#FE2C55" transform="translate(.9 .9)"/><use href="#ttp" fill="#fff"/></g></svg><b>TikTok</b></a>
@@ -378,7 +422,7 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 </main>
 
 <footer>
-  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
+  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#reviews">Reviews</a><a href="#feedback">Feedback</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
   <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub · For education only. Not financial advice.</div>
 </footer>
 <div class="modal" id="modal" aria-hidden="true">
@@ -392,8 +436,11 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 
 <script>
 /* ============ EDIT THIS SECTION ============ */
+/* Feedback form: paste your Formspree form URL here (it hides your email). */
+const FEEDBACK_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
 /* Public reviews: paste your Supabase project URL and anon (public) key. */
-const REVIEWS = { url: "https://nfqwtysjvfjmggdrgapk.supabase.co", key: "YOUR_ANON_KEY" };
+const REVIEWS = { url: "https://nfqwtysjvfjmggdrgapk.supabase.co", key: "sb_publishable_94zEFQxqY-3YgRKbmcBziA_oN9tvm0R" };
 
 const LINKS = {
   tiktok:   "https://www.tiktok.com/@itsyourstory4",   // <- put your TikTok link
@@ -554,6 +601,20 @@ function render(){
 }
 render();
 
+$("fbForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target, msg=$("fbMsg"), btn=$("fbBtn");
+  if(!f.message.value.trim()){msg.textContent="Please write a message first.";return}
+  if(FEEDBACK_ENDPOINT.includes("YOUR_FORM_ID")){msg.textContent="The form is not connected yet. Please contact me on Telegram for now.";return}
+  btn.disabled=true; msg.textContent="Sending...";
+  try{
+    const r=await fetch(FEEDBACK_ENDPOINT,{method:"POST",headers:{"Accept":"application/json"},body:new FormData(f)});
+    if(!r.ok) throw 0;
+    f.reset(); msg.textContent="Thank you! Your message was sent.";
+  }catch(err){msg.textContent="Could not send. Please try again or message me on Telegram."}
+  btn.disabled=false;
+});
+
 /* ---------- Reviews ---------- */
 const revOn = !REVIEWS.url.includes("YOUR_PROJECT");
 const revHead = {apikey:REVIEWS.key};
@@ -605,7 +666,127 @@ $("revForm").addEventListener("submit",async e=>{
   btn.disabled=false;
 });
 
-const pages=["home","downloads","course","guides","reviews","contact","disclaimer"];
+/* ---------- Free course ---------- */
+const COURSE=[
+{t:"How Forex works",g:"Understand pairs, pips, lots, spread, leverage and how to spot a trustworthy broker.",
+l:[
+["Pairs, pips and pipettes","You always trade one currency against another, such as EUR/USD. A <b>pip</b> is the smallest standard price move: 0.0001 for most pairs and 0.01 for yen pairs. Many brokers show a fifth decimal (a <b>pipette</b>, one tenth of a pip). Moving from 1.10001 to 1.10011 is one pip, not ten."],
+["Lots and pip value","A standard lot is 100,000 units, a mini lot 10,000, a micro lot 1,000. Pip value = (pip size ÷ price) × units. EUR/USD at 1.1000: (0.0001 ÷ 1.1000) × 100,000 = about $9.09 per pip on a standard lot, $0.91 on a mini, $0.09 on a micro. When USD is the quote currency, the shortcut is about $10, $1 and $0.10 per pip. Beginners should start with micro lots."],
+["Spread: your entry cost","The spread is the difference between the buy price and the sell price. Spread cost = spread in pips × pip value × lots. A 2-pip spread on one standard lot of EUR/USD costs about $20 the moment you enter. Majors have the tightest spreads, exotic pairs the widest. Spreads widen around big news and in thin hours."],
+["Leverage and margin","Leverage lets you control a bigger position than your deposit. <b>Margin</b> is the deposit your broker locks to hold that position. Leverage magnifies profits and losses equally, and losses can be larger than you expect. Regulators limit it: in the EU, for example, retail leverage is capped at 1:30 on major pairs, and brokers must offer negative balance protection. Some countries ban or restrict CFDs, so check the rules where you live."],
+["Is it legit? Checking a broker","Trading itself is legal in most countries, but scams exist. Before trusting any firm: check that it is regulated by a real authority and look it up on that authority’s own website, read the fee and withdrawal terms, and test a small withdrawal early. Red flags are guaranteed returns, pressure to deposit fast, “secret” systems and unregulated offshore firms. Never share passwords or account access."]
+],
+task:"Open a demo account. For EUR/USD and USD/JPY, write down the current spread in pips, then calculate the pip value of 0.01 lots and the spread cost in dollars.",
+chk:["I can say what a pip, pipette, lot and spread are","I can calculate pip value and spread cost","I know the leverage rules for my country","I know 3 broker red flags"],
+q:[["A pip on EUR/USD is which decimal place?","The fourth decimal (0.0001). For yen pairs it is the second (0.01)."],["Spread is 2 pips and pip value is $1 (one mini lot). What is the cost?","2 × $1 × 1 = $2."],["Does leverage reduce risk?","No. It magnifies both profits and losses."]]},
+
+{t:"Reading charts",g:"Read candlesticks, timeframes and support and resistance zones with confidence.",
+l:[
+["Chart types and timeframes","Line charts show closes only, bar and candlestick charts show open, high, low and close. Candlesticks are the most popular. Higher timeframes (Daily, H4) show the big picture and have less noise. Lower ones (M15, M5) give entries but are noisier. Volume, where available, shows how much activity was behind a move."],
+["Anatomy of a candle","The body runs from open to close. The wicks (shadows) show the high and low. A long body means strong pressure in one direction, long wicks mean price was rejected. Colours differ by platform, so always check which is bullish."],
+["Single-candle patterns","<b>Doji:</b> open and close almost equal, which means indecision. <b>Hammer:</b> small body at the top with a long lower wick, seen after a fall. <b>Shooting star:</b> small body at the bottom with a long upper wick, seen after a rise. <b>Marubozu:</b> a body with almost no wicks, which means strong momentum."],
+["Multi-candle patterns","<b>Three Outside Up</b> (bullish reversal): a bearish candle, then a larger bullish candle that engulfs it, then a third bullish candle that closes above the second. <b>Dark Cloud Cover</b> (bearish reversal): after a rise, a bearish candle opens above the prior close and closes below the middle of the prior bullish body. <b>Hikkake:</b> an inside bar followed by a false breakout, then a move the opposite way. Others to study: engulfing, harami, evening star, morning star, three black crows, tweezer tops and bottoms."],
+["Patterns need context","A pattern alone is weak. It matters far more at a meaningful level, such as a support zone, and with the trend or a confirming tool. Always ask: where did it form, what was the trend before it, and what would prove it wrong?"],
+["Support and resistance","These are <b>zones</b>, not exact lines. Support is where falling price tends to stall, resistance where rising price tends to stall. A broken support often becomes resistance and the other way round. Three common ways to use them: range trading (buy near support, sell near resistance), breakout then retest (wait for the pullback to avoid false breakouts) and trendlines (at least two touches, more is stronger)."]
+],
+task:"On a Daily chart of EUR/USD, mark 3 support and 3 resistance zones. Find 5 candlestick patterns from this week and note whether each formed at a zone.",
+chk:["I can name the parts of a candle","I can identify doji, hammer, engulfing and dark cloud cover","I draw zones, not single lines","I check context before trusting a pattern"],
+q:[["What makes Three Outside Up a valid pattern?","The third candle must close above the close of the second (engulfing) candle."],["Why wait for a retest after a breakout?","It helps avoid false breakouts."],["Is a hammer in the middle of nowhere a strong signal?","No. It matters much more at a key level with confirmation."]]},
+
+{t:"Trend, structure and timing",g:"Find the direction, choose the pair and trade when the market is active.",
+l:[
+["Trend and structure","An uptrend makes higher highs and higher lows, a downtrend the opposite. A range moves sideways between two levels. A break of structure (price taking out the last swing in the other direction) warns the trend may be changing. Pullbacks are normal pauses inside a trend."],
+["Top-down analysis","Find direction on the Daily or H4 chart, for example with a 200-period EMA as a bias filter. Then look for entries on H1 or M15 only in that direction. Trading against the higher-timeframe trend is the most common beginner mistake."],
+["Choosing what to trade","Majors such as EUR/USD, GBP/USD and USD/JPY are very liquid, with tight spreads and smoother fills, so they suit beginners. Exotic pairs have wide spreads and can jump. Gold (XAU/USD) is quoted in dollars per troy ounce. A standard lot is usually 100 oz, so a $1 move is about $100 per lot. It reacts to inflation, interest rates, the dollar and world events."],
+["Market sessions","In GMT: Sydney about 22:00–07:00, Tokyo 00:00–09:00, London 08:00–17:00, New York 13:00–22:00. The <b>London–New York overlap (13:00–17:00 GMT)</b> has the most liquidity and volatility. Tokyo is quieter and suits yen pairs. Times shift with daylight saving, so check your broker’s server time."],
+["News and spreads","High-impact releases, such as US jobs data or central bank decisions, can widen spreads and cause slippage in seconds. Beginners should stay flat or reduce size around them."]
+],
+task:"For one week, mark on a chart the Daily trend, the H4 trend and the London and New York session times. Note when price moved most.",
+chk:["I can name a trend by its highs and lows","I check Daily/H4 before any entry","I know the London–New York overlap time","I know why news is risky for beginners"],
+q:[["What defines an uptrend?","Higher highs and higher lows."],["Which session overlap is usually busiest?","London–New York, about 13:00–17:00 GMT."],["Why start with major pairs?","Tight spreads and deep liquidity."]]},
+
+{t:"Indicators and tools",g:"Use a few simple tools well and keep your chart clean.",
+l:[
+["Moving averages","A moving average smooths price. SMA weights all periods equally, EMA reacts faster to recent price. Common uses: trend direction (price above or below a 200 EMA), and a fast EMA crossing a slow one (such as 9 and 20). They also act as dynamic support and resistance."],
+["RSI","The Relative Strength Index measures momentum from 0 to 100. Readings above 70 are often called overbought and below 30 oversold, but in strong trends it can stay extreme for a long time. Divergence (price makes a new low, RSI makes a higher low) can hint that momentum is fading."],
+["MACD","The MACD compares two EMAs. Crossovers of its line and signal line, and crosses of the zero line, show momentum shifts. It works better in trends than in ranges."],
+["Bollinger Bands and ATR","Bollinger Bands widen and narrow with volatility, and a squeeze often comes before a bigger move. The Average True Range (ATR) measures typical movement in pips. It is excellent for setting stop distances that fit current volatility."],
+["Volume ideas (optional, advanced)","Volume profile shows where most trading happened. The <b>point of control</b> is the price with the most volume, and high-volume areas often act as magnets or support and resistance. Order flow tools such as footprint charts and depth of market need data feeds that are mostly available for futures. Treat these as later study, not a starting point."],
+["Less is more","Use two or three tools that do different jobs, for example trend (MA), momentum (RSI or MACD) and volatility (ATR). More indicators usually means more confusion, not more accuracy."]
+],
+task:"Build a clean chart with a 200 EMA, RSI and ATR. Take 10 screenshots of setups and write what each tool said.",
+chk:["I know what each of my tools measures","My chart has 3 tools or fewer","I know RSI can stay overbought in strong trends","I can read ATR in pips"],
+q:[["Which is faster, SMA or EMA?","EMA, because it weights recent prices more."],["What is ATR useful for?","Setting stops and targets based on current volatility."],["Is RSI above 70 an automatic sell?","No. It only shows strong momentum and can stay high in trends."]]},
+
+{t:"Risk management",g:"Protect your account with position sizing, stops, orders and margin awareness.",
+l:[
+["The 1% rule","Decide before the trade how much you can lose, usually 1% (at most 2%) of the account. Small losses keep you in the game. Add a daily loss limit and stop trading for the day when you hit it."],
+["Position sizing","Stop distance (pips) × pip value = money at risk. Work backwards: $10,000 account, 1% risk = $100. With a 25-pip stop, $100 ÷ 25 = $4 per pip. That is 4 mini lots (about $1 per pip each) or 0.4 of a standard lot on EUR/USD. Always start with the stop, then pick the lot size."],
+["Reward to risk","A 30-pip stop with a 60-pip target is a 1:2 risk-to-reward ratio (1R risked to make 2R). Remember that spread reduces your real reward, especially for small targets."],
+["Order types","<b>Market order:</b> executes now at the current price. <b>Buy limit / sell limit:</b> wait for a better price. <b>Buy stop / sell stop:</b> trigger when price breaks through a level. Add a <b>stop-loss</b> and <b>take-profit</b> to every trade. A stop-limit order sets a price limit after the trigger, so it may not fill in a fast gap, while a plain stop-loss is more likely to get you out. A trailing stop follows price to lock in profit."],
+["Margin level and stop-out","Margin level = equity ÷ used margin × 100%. Equity $7,000 with $5,000 used margin gives 140%. If it falls to 110% you are closer to danger. A <b>margin call</b> is a warning, and the <b>stop-out</b> is when the broker automatically closes positions, usually somewhere between 20% and 100% depending on the broker. Keep position sizes small to stay far away from it."],
+["Volatility-based stops","Fixed 30-pip stops ignore changing conditions. Using 1 to 1.5 × ATR adapts to the market. Never move a stop further away because you hope price returns."]
+],
+task:"Write your risk rules on one card: risk per trade, daily loss limit, maximum open trades, minimum reward-to-risk. Then calculate lot sizes for three example stops on a $1,000 demo account.",
+chk:["I risk 1% or less","I decide the stop before the entry","I can calculate lot size from the stop","I know my broker’s margin call and stop-out levels"],
+q:[["$5,000 account, 1% risk, 20-pip stop. Dollars per pip?","$50 ÷ 20 = $2.50 per pip."],["Margin level formula?","Equity ÷ used margin × 100%."],["Is moving a stop further away smart?","No. It turns a planned small loss into a bigger one."]]},
+
+{t:"Building a strategy",g:"Turn ideas into clear written rules.",
+l:[
+["Choose a style","Trend following, range trading, breakouts with pullbacks, momentum, price action, swing trading and news trading all work for different people. Pick one that fits your free time, patience and risk comfort. Scalping needs tight spreads and fast decisions, swing trading needs patience and wider stops."],
+["One-page rules","Write: which pair and timeframe, trend filter, exact entry trigger, stop placement, target, risk per trade, session and news rules, and when you do not trade. If it is not written down it is just a feeling. Build a checklist and take the trade only when every box is ticked."],
+["Study example 1: trend MA + MACD","Use a 200 EMA on H4 or Daily for direction. On H1 or M15, look for a MACD zero-line cross in that direction, with the stop beyond the recent swing (or ATR based) and a target in multiples of risk."],
+["Study example 2: range with RSI divergence","In a clear range, watch price test an edge while RSI shows divergence. The stop goes just beyond the range and the target is the other side or the middle."],
+["Study example 3: session box breakout","Mark the high and low of the first one or two hours of the London session. Study how price behaves when it closes outside the box, retests, or fails and returns inside. The stop sits inside the opposite side of the box."],
+["Count your costs","Spread, commission and slippage all reduce results. If your target is 10 pips and the spread is 2, you start 20% behind."]
+],
+task:"Write a one-page strategy for one pair, one timeframe and one setup. Include the checklist and an example screenshot.",
+chk:["My rules fit on one page","I have exact entry, stop and target rules","I know when I do NOT trade","I included costs"],
+q:[["What belongs on a strategy page?","Market, timeframe, filter, entry, stop, target, risk and no-trade conditions."],["Why avoid many setups at once?","You cannot judge which one works. Master one first."],["Why do costs matter for small targets?","Spread is a big share of a small target."]]},
+
+{t:"Backtesting and journal",g:"Test honestly, measure results and learn from every trade.",
+l:[
+["Backtesting","Go back on the chart and apply your rules candle by candle without peeking ahead. Test at least 50 to 100 trades. Record every one, including the ugly ones. Then forward test on demo for several weeks, because real-time decisions feel different."],
+["Numbers that matter","Win rate, average win and loss in R, and expectancy = (win rate × average win) − (loss rate × average loss). A 40% win rate can still be profitable with a 1:2 reward-to-risk. Also track the biggest losing streak and maximum drawdown so you know what to expect."],
+["The journal","Record date, pair, setup, entry, stop, target, result in R, a screenshot and how you felt. Review weekly and fix one mistake at a time."],
+["Bots, signals and copy trading: be sceptical","Trading robots, signal services and social or copy trading are tools, not guarantees. Ask: is the track record verified and long enough, what is the maximum drawdown, what are the fees, and do I understand the strategy? The person you copy can take big risks, and you carry the loss. Backtested and simulated results do not guarantee the future. Many offers are marketing, so never pay for promises of profit."],
+["Realistic expectations","Estimates of how many retail traders profit vary by source, but all agree that most do not, and that those who succeed usually spent a long time learning, often while keeping another income. Treat trading as a skill, not a shortcut."]
+],
+task:"Backtest your strategy on 50 trades, record each in a spreadsheet and calculate win rate, average R and expectancy.",
+chk:["I tested at least 50 trades","I know my expectancy","My journal has screenshots and emotions","I would not trust a robot or signal without verified data"],
+q:[["Win rate 40%, average win 2R, average loss 1R. Expectancy?","0.4×2 − 0.6×1 = +0.2R per trade."],["Why forward test?","Live decisions and conditions differ from hindsight on old charts."],["Can a backtest guarantee profit?","No."]]},
+
+{t:"Psychology and your plan",g:"Control your emotions and write your complete trading plan.",
+l:[
+["The emotions that cost money","Fear makes you exit too early or skip valid setups. Greed makes you hold too long and over-trade. Overconfidence after wins leads to oversized risk. FOMO chases moves that already happened. Revenge trading tries to win back a loss immediately and often makes it bigger."],
+["Biases to watch","<b>Loss aversion:</b> holding a loser hoping it returns. <b>Confirmation bias:</b> only reading opinions that agree with you. <b>Herd mentality:</b> following hype instead of your own analysis."],
+["Habits that help","Plan before the session, trade only your setup, set stop-loss and target, and leave the trade alone. Log it afterwards, then close the platform. Keep a daily loss limit, take breaks after losses and never trade tired or upset."],
+["Your trading plan","Include: goals and time horizon, markets and sessions, trading style, analysis method, entry and exit rules, risk rules (per trade, daily and weekly), money management and leverage limits, journal and review schedule, and a list of conditions that mean you do not trade."],
+["Going live safely","Move to a live account only after you followed your plan for weeks on demo. Use money you can afford to lose, start with micro lots, keep the same rules and scale up slowly. Keep learning, because markets change."]
+],
+task:"Write your full trading plan (1–2 pages) using the sections above, then trade it on demo for 4 more weeks before considering live.",
+chk:["My plan is written and printed","I have daily and weekly loss limits","I know my top 2 emotional triggers","I will go live only with small size and money I can afford to lose"],
+q:[["What is revenge trading?","Re-entering straight after a loss to win it back, usually with worse decisions."],["What is loss aversion?","Holding a losing trade because accepting the loss feels painful."],["When should you go live?","After consistently following your plan on demo, and then with a small size."]]}
+];
+(function(){
+  const box=document.getElementById("courseBox"); if(!box) return;
+  box.innerHTML=COURSE.map((w,i)=>
+    '<details class="wkbox"'+(i===0?" open":"")+'><summary><span class="n">WEEK '+(i+1)+'</span>'+w.t+'</summary>'+
+    '<p class="goal"><b>Goal:</b> '+w.g+'</p>'+
+    w.l.map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>').join("")+
+    '<h4>Practice task</h4><p class="goal">'+w.task+'</p>'+
+    '<h4>Checklist</h4><ul class="chk">'+w.chk.map((c,j)=>'<li><label><input type="checkbox" id="c'+i+'_'+j+'">'+c+'</label></li>').join("")+'</ul>'+
+    '<h4>Self-test</h4>'+w.q.map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")+
+    '</details>').join("");
+  document.getElementById("courseOpen").onclick=function(){
+    const all=[...box.querySelectorAll(":scope > details")], open=all.some(d=>!d.open);
+    all.forEach(d=>d.open=open); this.textContent=open?"Collapse all weeks":"Expand all weeks";
+  };
+  document.getElementById("coursePrint").onclick=()=>window.print();
+  window.addEventListener("beforeprint",()=>box.querySelectorAll("details").forEach(d=>d.open=true));
+})();
+
+const pages=["home","downloads","course","guides","reviews","feedback","contact","disclaimer"];
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
   document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
