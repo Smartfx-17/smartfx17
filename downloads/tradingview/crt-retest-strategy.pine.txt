@@ -1,0 +1,476 @@
+//@version=6
+strategy("CRT Retest Strategy (Sweep Candle Levels)", shorttitle="CRT Retest", overlay=true,
+     initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1,
+     margin_long=1, margin_short=1,
+     pyramiding=0, calc_on_every_tick=false, process_orders_on_close=false,
+     max_boxes_count=200, max_lines_count=500, max_labels_count=500)
+
+// =============================================================================
+// INPUTS
+// =============================================================================
+gCRT = "1) CRT (higher timeframe)"
+htf        = input.timeframe("240", "CRT timeframe", group = gCRT)
+crtMode    = input.string("High/Low (wick)", "Previous candle (C1) range used for the sweep check", options = ["High/Low (wick)", "Body"], group = gCRT,
+     tooltip = "High/Low (wick): sweep must take the wick high/low of C1.\nBody: sweep only needs to take the body top/bottom (looser) and the close must be inside the body.")
+lvlMode    = input.string("High/Low (wick)", "Sweep candle (C2) trade levels", options = ["High/Low (wick)", "Body"], group = gCRT,
+     tooltip = "The blue box. These are the levels you wait to break, retest and confirm.")
+reqColors  = input.bool(true, "Require colors (sell: green C1 + red C2 | buy: red C1 + green C2)", group = gCRT)
+closeInBody = input.bool(true, "C2 must CLOSE inside C1 BODY, and C2 wick must NOT go past C1's other side", group = gCRT,
+     tooltip = "Buy: C2 low sweeps below C1 low, C2 closes inside C1 body, C2 high must be <= C1 high.\nSell: C2 high sweeps above C1 high, C2 closes inside C1 body, C2 low must be >= C1 low.\nThe wick check always uses C1's full wick high/low.")
+rejectBoth = input.bool(true, "Skip if the sweep candle also broke the other side of C1", group = gCRT)
+maxHtfAge  = input.int(6, "Setup valid for N HTF candles", minval = 1, group = gCRT,
+     tooltip = "How long the blue box is watched after the sweep candle. 6 = 24 hours on 4H.\nIgnored while 'Keep zone alive' is ON.")
+keepAlive  = input.bool(true, "Keep zone alive until confirmation or price breaks the opposite side (no time limit)", group = gCRT,
+     tooltip = "ON: the zone is only ended by price (confirmation, or price breaking the opposite side of the box). The HTF-candle limit and the max-bars-from-break limit are ignored.\nOFF: the old time limits apply again.")
+allowSell  = input.bool(true, "Allow sells", group = gCRT)
+allowBuy   = input.bool(true, "Allow buys", group = gCRT)
+killOnWick = input.bool(true, "Close the box as soon as price TOUCHES the other side (wick). OFF = only on a candle close", group = gCRT,
+     tooltip = "Buy setup: box closes when a bar's LOW goes below the box bottom.\nSell setup: box closes when a bar's HIGH goes above the box top.\nOFF: the box only closes when a candle CLOSES through the other side.")
+showSetupMark = input.bool(true, "Mark CRT setup on the sweep candle (bias tag only, NOT an entry)", group = gCRT)
+setupOnly  = input.bool(false, "CRT setups only (no break/retest/entries)", group = gCRT,
+     tooltip = "Turn this on when you are on the 4H chart and only want to see the boxes and marks.\nWhile this is ON there are NO Break / Retest / Confirm labels and no trades. The box still closes when price breaks the other side.")
+useSizeFilter = input.bool(true, "Candle size filter ON/OFF (OFF = every valid CRT setup shows)", group = gCRT,
+     tooltip = "ON: skip the setup if the sweep candle (C2) is bigger than the chosen % of the previous candle (C1) height.\nOFF: no size check at all, every valid CRT shows.")
+maxC2Pct   = input.int(70, "Max C2 size (% of C1 height)", options = [40, 50, 60, 70, 80, 90], group = gCRT,
+     tooltip = "C2 must not be bigger than this % of C1's full high-low height. Example: C1 = 100 points, 60% -> C2 can be at most 60 points.")
+c2Measure  = input.string("Full range (wicks)", "Measure C2 by", options = ["Full range (wicks)", "Body only"], group = gCRT,
+     tooltip = "Full range (wicks): C2 high-low.\nBody only: C2 open-close only.")
+
+gLTF = "2) Break / Retest / Confirmation (candle CLOSES only - no ATR / size rules)"
+atrLen         = input.int(14, "ATR length", minval = 1, group = gLTF)
+maxWaitBars    = input.int(30, "Max bars from break to retest before a NEW CRT may replace the waiting one", minval = 3, group = gLTF,
+     tooltip = "ON 'Keep zone alive': a setup that broke out but never retested stops blocking new CRTs after this many bars. The old zone is not cancelled by this, only replaced when a new CRT forms.\nOFF 'Keep zone alive': the setup is cancelled after this many bars.")
+oneTradePerSetup = input.bool(true, "One trade per CRT setup", group = gLTF)
+
+gRisk = "3) Stop loss / Take profit"
+slMode     = input.string("Retest swing", "Stop loss at", options = ["Retest swing", "Sweep candle extreme"], group = gRisk,
+     tooltip = "Retest swing: lowest low (buy) / highest high (sell) from the break candle to the confirmation candle.\nSweep candle extreme: the sweep wick of C2 (classic CRT stop, usually wider).")
+slBufAtr   = input.float(0.2, "SL buffer (x ATR)", minval = 0.0, step = 0.05, group = gRisk)
+minRiskAtr = input.float(0.8, "Min risk distance (x ATR)", minval = 0.0, step = 0.1, group = gRisk)
+maxRiskAtr = input.float(4.0, "Skip trade if risk is bigger than (x ATR, 0 = off)", minval = 0.0, step = 0.5, group = gRisk)
+tpMode     = input.string("RR multiple", "Take profit mode", options = ["RR multiple", "Previous candle target"], group = gRisk,
+     tooltip = "RR multiple: target = risk x RR.\nPrevious candle target: opposite side of C1 (buy -> C1 high, sell -> C1 low).")
+rrMult     = input.float(1.0, "RR multiple", minval = 0.5, step = 0.25, group = gRisk)
+minRR      = input.float(1.0, "Previous candle target: skip trade if RR is below", minval = 0.0, step = 0.25, group = gRisk)
+useRiskSizing = input.bool(true, "Size position by % risk", group = gRisk,
+     tooltip = "ON: each trade risks the chosen % of current equity at the stop loss.\nOFF: uses the fixed quantity from Properties.")
+riskPct    = input.float(3.0, "Risk per trade (% of equity)", minval = 0.1, maxval = 10.0, step = 0.1, group = gRisk)
+
+gFilt = "4) Filters / visuals"
+trendFilter = input.string("Off", "Higher-timeframe EMA filter", options = ["Off", "With EMA trend"], group = gFilt,
+     tooltip = "With EMA trend: sells only when price is below the EMA, buys only when price is above it.")
+emaTf      = input.timeframe("D", "EMA timeframe", group = gFilt)
+emaLen     = input.int(50, "EMA length", minval = 2, group = gFilt)
+useSess    = input.bool(false, "Only take entries inside session", group = gFilt)
+sessInput  = input.session("1200-2100", "Session", group = gFilt)
+sessTz     = input.string("Asia/Dubai", "Session timezone", group = gFilt)
+showSteps  = input.bool(true, "Show Break / Retest / Confirm labels", group = gFilt)
+showBreaks = input.bool(true, "Mark the FIRST close beyond the swipe box on the TRADING side only (sell: Break down | buy: Break up)", group = gFilt)
+showLevels = input.bool(true, "Show SL / TP lines", group = gFilt)
+showSkipped = input.bool(false, "Show skipped signals (grey)", group = gFilt)
+alertSkipped = input.bool(true, "Also alert when confirmation closes but the trade is skipped by a filter", group = gFilt)
+showSizeDebug = input.bool(true, "Debug: tag setups rejected by the candle size filter (shows why)", group = gFilt)
+showBusyTag = input.bool(true, "Tag CRT sweeps that are ignored because the previous CRT is still active (grey)", group = gFilt)
+colorBoxOnTrade = input.bool(true, "Colour the CRT swipe box border green (buy) / red (sell) when the trade is initiated", group = gFilt)
+
+gHist = "5) Trade history (last 10)"
+showTable  = input.bool(true, "Show history table", group = gHist)
+tblPosIn   = input.string("Top Right", "Table position", options = ["Top Right", "Bottom Right", "Top Left", "Bottom Left"], group = gHist)
+tblTz      = input.string("Asia/Dubai", "Table timezone", group = gHist, tooltip = "Examples: Asia/Dubai, America/New_York, Europe/London, UTC")
+
+// =============================================================================
+// HIGHER TIMEFRAME CANDLES (non-repainting: only completed HTF candles)
+//   C1 = previous candle  = HTF candle [2]
+//   C2 = sweep candle     = HTF candle [1]  (its high/low = trade levels)
+// =============================================================================
+htfSec   = timeframe.in_seconds(htf)
+chartSec = timeframe.in_seconds(timeframe.period)
+validTfOrder = na(htfSec) or na(chartSec) or htfSec >= chartSec
+
+[c1O, c1H, c1L, c1C, c1T, c2O, c2H, c2L, c2C, c2T] = request.security(syminfo.tickerid, htf,
+     [open[2], high[2], low[2], close[2], time[2], open[1], high[1], low[1], close[1], time[1]],
+     lookahead = barmerge.lookahead_on)
+
+emaVal = request.security(syminfo.tickerid, emaTf, ta.ema(close, emaLen)[1], lookahead = barmerge.lookahead_on)
+
+newHtf = validTfOrder and not na(c2T) and c2T != nz(c2T[1])
+
+// C1 reference range (used for the sweep check and the optional target)
+c1Top = crtMode == "Body" ? math.max(c1O, c1C) : c1H
+c1Bot = crtMode == "Body" ? math.min(c1O, c1C) : c1L
+
+// C1 body (used for the "close inside body" rule)
+c1BodyTop = math.max(c1O, c1C)
+c1BodyBot = math.min(c1O, c1C)
+
+// C2 trade levels (blue box)
+c2Top = lvlMode == "Body" ? math.max(c2O, c2C) : c2H
+c2Bot = lvlMode == "Body" ? math.min(c2O, c2C) : c2L
+
+c1Green = c1C > c1O
+c1Red   = c1C < c1O
+c2Green = c2C > c2O
+c2Red   = c2C < c2O
+
+// C2 close must be inside C1 body
+closeInBodyOk = c2C <= c1BodyTop and c2C >= c1BodyBot
+
+// Candle size filter: C2 (wicks or body) must not exceed X% of C1 height
+c1Range = c1H - c1L
+c2Range = c2H - c2L
+c2Size  = c2Measure == "Body only" ? math.abs(c2C - c2O) : c2Range
+sizeOk  = not useSizeFilter or (c1Range > 0 and c2Size <= maxC2Pct / 100.0 * c1Range)
+
+// Sell: C1 green, C2 red sweeps C1 high, closes inside C1 body, wick does NOT go below C1 low
+sellCore  = allowSell and c2H > c1Top and c2C < c1Top and c2C > c1Bot
+     and (not closeInBody or (closeInBodyOk and c2L >= c1L))
+     and (not rejectBoth or c2L >= c1Bot)
+     and (not reqColors or (c1Green and c2Red))
+
+// Buy: C1 red, C2 green sweeps C1 low, closes inside C1 body, wick does NOT go above C1 high
+buyCore   = allowBuy and c2L < c1Bot and c2C > c1Bot and c2C < c1Top
+     and (not closeInBody or (closeInBodyOk and c2H <= c1H))
+     and (not rejectBoth or c2H <= c1Top)
+     and (not reqColors or (c1Red and c2Green))
+
+sellSetup = newHtf and sizeOk and sellCore
+buySetup  = newHtf and sizeOk and buyCore
+
+// Debug: a valid CRT sweep that the size filter rejected -> red tag with the reason
+if newHtf and showSizeDebug and not sizeOk and (sellCore or buyCore)
+    string why = "SIZE FILTER: C2 " + (c2Measure == "Body only" ? "body" : "range") + " = "
+         + (c1Range > 0 ? str.tostring(c2Size / c1Range * 100.0, "#") : "n/a") + "% of C1 (max " + str.tostring(maxC2Pct) + "%)"
+    label.new(c2T, sellCore ? c2H : c2L, why, xloc = xloc.bar_time,
+         style = sellCore ? label.style_label_down : label.style_label_up,
+         color = color.new(color.red, 20), textcolor = color.white, size = size.tiny)
+
+// =============================================================================
+// STATE
+// =============================================================================
+var int   dir      = 0      // -1 = sell setup active, +1 = buy setup active, 0 = none
+var int   setupDir = 0      // direction of the CRT setup being marked (-1 sell, +1 buy)
+var float lvTop    = na     // C2 trade level (top)
+var float lvBot    = na     // C2 trade level (bottom)
+var float tgtHi    = na     // C1 top (buy target)
+var float tgtLo    = na     // C1 bottom (sell target)
+var float sweepExt = na     // sweep wick extreme (stop reference)
+var int   htfAge   = 0
+var int   stage    = 0      // 0 = wait break, 1 = wait retest (close inside), 2 = wait confirmation (close outside)
+var float swingExt = na
+var int   breakBar = 0
+var box   actBox   = na     // the CRT swipe box that is still being extended (na once it is closed)
+var bool  markLive = false  // box is still inside its watch window (for the break marks)
+var int   markAge  = 0
+var bool  brkUpDone = false // first close above the box already marked
+var bool  brkDnDone = false // first close below the box already marked
+var int   lastBrkLblBar = -1
+var bool  tradeLock   = false // a trade from the current CRT is still open (new CRTs ignored until it closes)
+var int   closedAtSig = 0     // closed-trade count when the trade signal fired
+
+atr = ta.atr(atrLen)
+sessOk = not useSess or not na(time(timeframe.period, sessInput, sessTz))
+
+bool newSetup = false
+bool buySig   = false
+bool sellSig  = false
+bool skipSig  = false
+bool killedNow = false      // setup was killed on this bar because price broke the opposite side
+int  confDir  = 0
+float sigSL   = na
+float sigTP   = na
+float sigQty  = na
+
+// =============================================================================
+// NEW / EXPIRING SETUPS (evaluated on the first chart bar of each HTF candle)
+// =============================================================================
+// Release the lock once the trade from the last CRT has closed (TP or SL)
+if tradeLock and strategy.closedtrades > closedAtSig
+    tradeLock := false
+
+// No new CRT while the current one is still alive (waiting for break / retest /
+// confirmation) or its trade is still open. It ends only by: trade closed
+// (TP / SL), price breaking the opposite side of the box, or confirmation skipped.
+// A setup that broke out and ran away without ever retesting would otherwise block
+// every later CRT forever. After "Max bars from break" with no retest it stops
+// blocking (its zone stays alive until a new CRT replaces it, it confirms, or it fails).
+bool staleBreak = dir != 0 and stage == 1 and bar_index - breakBar > maxWaitBars
+bool crtBusy = (dir != 0 and not staleBreak) or tradeLock
+
+if newHtf
+    if (sellSetup or buySetup) and not crtBusy
+        dir      := sellSetup ? -1 : 1
+        setupDir := dir
+        lvTop    := c2Top
+        lvBot    := c2Bot
+        tgtHi    := c1Top
+        tgtLo    := c1Bot
+        sweepExt := sellSetup ? c2H : c2L
+        htfAge   := 1
+        stage    := 0
+        swingExt := na
+        markLive := true
+        markAge  := 1
+        brkUpDone := false
+        brkDnDone := false
+        newSetup := true
+        // Previous candle (C1) - reference
+        box.new(c1T, c1Top, c2T, c1Bot, xloc = xloc.bar_time,
+             border_color = color.orange, border_width = 1, bgcolor = color.new(color.green, 88),
+             text = "Previous candle", text_color = color.blue, text_size = size.small)
+        // Sweep candle (C2) - trade levels, extended to the right until the box is closed
+        actBox := box.new(c2T, c2Top, time_close, c2Bot, xloc = xloc.bar_time,
+             border_color = color.orange, border_width = 2, bgcolor = color.new(color.blue, 85),
+             text = "CRT swipe candle", text_color = color.purple, text_size = size.small)
+        // Bias tag only - NOT an entry
+        if showSetupMark
+            label.new(c2T, sellSetup ? c2H : c2L, sellSetup ? "Sell setup" : "Buy setup", xloc = xloc.bar_time,
+                 style = sellSetup ? label.style_label_down : label.style_label_up,
+                 color = color.new(color.purple, 25), textcolor = color.white, size = size.tiny)
+    else
+        if (sellSetup or buySetup) and showBusyTag
+            label.new(c2T, sellSetup ? c2H : c2L, "CRT ignored (previous CRT active)", xloc = xloc.bar_time,
+                 style = sellSetup ? label.style_label_down : label.style_label_up,
+                 color = color.new(color.gray, 30), textcolor = color.white, size = size.tiny)
+        if dir != 0
+            htfAge += 1
+            if htfAge > maxHtfAge and not keepAlive
+                dir := 0
+        if markLive
+            markAge += 1
+            if markAge > maxHtfAge and not keepAlive
+                markLive := false
+
+// =============================================================================
+// BREAK -> RETEST -> CONFIRMATION ENGINE (levels = C2 high / low, CLOSES only)
+//   Buy : 1) candle closes ABOVE the box   (break)
+//         2) a later candle closes back INSIDE the box (retest)
+//         3) a later candle closes ABOVE the box again (confirmation, any colour)
+//         4) entry at the next candle open
+//   Sell: the mirror, using the box low
+//   Price breaking the OTHER side of the box = FAILED CRT: the setup ends there
+//   and the box closes (no flip, no trade).
+//   "Break the other side" = a wick touch if killOnWick is ON, otherwise a close.
+//   The kill check also runs in "CRT setups only" mode.
+// =============================================================================
+if validTfOrder and dir != 0 and not newSetup
+    float lvl      = dir == 1 ? lvTop : lvBot      // box edge that must be broken
+    float opp      = dir == 1 ? lvBot : lvTop      // other side of the box
+    float beyond   = dir * (close - lvl)           // > 0 = closed outside the box in trade direction
+    bool  invalid  = dir == 1 ? (killOnWick ? low < opp : close < opp) : (killOnWick ? high > opp : close > opp)
+    bool  closedOutside = beyond > 0               // plain close outside the box edge
+    bool  closedInside  = beyond < 0               // plain close inside the box
+
+    if invalid
+        // ---- FAILED CRT: price broke the other side of the box ----
+        dir := 0
+        markLive := false
+        killedNow := true
+    else if setupOnly
+        dir := dir                                 // setups-only mode: no break/retest/entries, box stays open until the other side breaks
+    else if stage > 0 and bar_index - breakBar > maxWaitBars and not keepAlive
+        dir := 0
+    else if stage == 0
+        if closedOutside
+            stage    := 1
+            breakBar := bar_index
+            swingExt := dir == 1 ? low : high
+            lastBrkLblBar := bar_index
+            if showSteps
+                label.new(bar_index, dir == -1 ? low : high, "Break",
+                     style = dir == -1 ? label.style_label_up : label.style_label_down,
+                     color = color.new(color.gray, 20), textcolor = color.white, size = size.tiny)
+    else
+        swingExt := dir == 1 ? math.min(swingExt, low) : math.max(swingExt, high)
+        if stage == 1
+            if closedInside
+                stage := 2
+                if showSteps
+                    label.new(bar_index, dir == -1 ? high : low, "Retest",
+                         style = dir == -1 ? label.style_label_down : label.style_label_up,
+                         color = color.new(color.blue, 20), textcolor = color.white, size = size.tiny)
+        else if stage == 2
+            if closedOutside
+                // ---- CONFIRMATION: candle closed back outside the box ----
+                confDir := dir
+                if showSteps
+                    label.new(bar_index, dir == 1 ? high : low, "Confirm",
+                         style = dir == 1 ? label.style_label_down : label.style_label_up,
+                         color = color.new(color.green, 20), textcolor = color.white, size = size.tiny)
+                float ext = slMode == "Sweep candle extreme" ? sweepExt : swingExt
+                float buf = slBufAtr * atr
+                float entryEst = close                       // entry happens at next open (approx. = this close)
+                float sl  = dir == 1 ? ext - buf : ext + buf
+                float risk = math.abs(entryEst - sl)
+                float minRisk = minRiskAtr * atr
+                if risk < minRisk
+                    risk := minRisk
+                    sl   := entryEst - dir * risk
+                float tpDist = tpMode == "RR multiple" ? risk * rrMult : dir * ((dir == 1 ? tgtHi : tgtLo) - entryEst)
+                float tp = entryEst + dir * tpDist
+                bool tpOk    = tpDist > 0 and (tpMode == "RR multiple" or tpDist >= minRR * risk)
+                bool riskOk  = maxRiskAtr <= 0 or risk <= maxRiskAtr * atr
+                bool trendOk = trendFilter == "Off" or na(emaVal) or (dir == 1 ? close > emaVal : close < emaVal)
+
+                if riskOk and tpOk and sessOk and trendOk and strategy.position_size == 0
+                    sigSL := sl
+                    sigTP := tp
+                    float pv = syminfo.pointvalue > 0 ? syminfo.pointvalue : 1.0
+                    sigQty := math.max(0.01, math.floor(strategy.equity * riskPct / 100.0 / (risk * pv) * 100.0) / 100.0)
+                    if dir == 1
+                        buySig := true
+                    else
+                        sellSig := true
+                else
+                    skipSig := true
+
+                if oneTradePerSetup
+                    dir := 0
+                else
+                    stage := 0
+
+// =============================================================================
+// FIRST-BREAK MARKS (trading side of the swipe box only)
+//   Sell setup: "Break down" on the first close below the box.
+//   Buy setup : "Break up"   on the first close above the box.
+//   Skipped on bars where the engine already printed Break.
+// =============================================================================
+if markLive and not newSetup and validTfOrder and showBreaks and not setupOnly and not na(lvTop)
+    if not brkUpDone and close > lvTop and setupDir == 1
+        brkUpDone := true
+        if lastBrkLblBar != bar_index
+            label.new(bar_index, high, "Break up", style = label.style_label_down,
+                 color = color.new(color.gray, 20), textcolor = color.white, size = size.tiny)
+    if not brkDnDone and close < lvBot and setupDir == -1
+        brkDnDone := true
+        if lastBrkLblBar != bar_index
+            label.new(bar_index, low, "Break down", style = label.style_label_up,
+                 color = color.new(color.gray, 20), textcolor = color.white, size = size.tiny)
+
+// =============================================================================
+// CRT SWIPE BOX: EXTEND UNTIL IT IS CLOSED
+//   Runs AFTER the engine so the confirmation / killing bar is included.
+//   - While the setup is alive: the box grows to the end of each bar.
+//   - On the confirmation candle (trade taken OR skipped by a filter): the box
+//     is extended to the end of that candle and CLOSED.
+//   - On the bar where price breaks the opposite side: the box is extended
+//     to the end of that bar and CLOSED.
+// =============================================================================
+bool confirmed = buySig or sellSig or skipSig
+
+if not na(actBox)
+    if dir != 0 or confirmed or killedNow
+        box.set_right(actBox, time_close)
+    if colorBoxOnTrade and (buySig or sellSig)
+        box.set_border_color(actBox, buySig ? color.green : color.red)
+    if confirmed or dir == 0
+        actBox := na        // box is closed: later bars no longer touch it
+
+// =============================================================================
+// ORDERS
+//   The entry comment carries "<type>|<stop price>" so the history table can
+//   work out the R result of every trade. Exit comments are "TP" / "SL".
+// =============================================================================
+string tradeKind = "Retest"
+
+if buySig or sellSig
+    tradeLock   := true
+    closedAtSig := strategy.closedtrades
+
+if buySig
+    strategy.entry("Buy", strategy.long, qty = useRiskSizing ? sigQty : na, comment = tradeKind + "|" + str.tostring(sigSL, format.mintick))
+    strategy.exit("Buy Exit", from_entry = "Buy", stop = sigSL, limit = sigTP, comment_profit = "TP", comment_loss = "SL")
+    label.new(bar_index, low, "BUY", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
+    if showLevels
+        line.new(bar_index, sigSL, bar_index + 12, sigSL, color = color.red, style = line.style_dashed)
+        line.new(bar_index, sigTP, bar_index + 12, sigTP, color = color.green, style = line.style_dashed)
+    alert("CRT Retest BUY on " + syminfo.ticker + ": candle closed back above the sweep candle high after a close-inside retest. Enter at next candle open. SL " + str.tostring(sigSL, format.mintick) + " TP " + str.tostring(sigTP, format.mintick), alert.freq_once_per_bar_close)
+
+if sellSig
+    strategy.entry("Sell", strategy.short, qty = useRiskSizing ? sigQty : na, comment = tradeKind + "|" + str.tostring(sigSL, format.mintick))
+    strategy.exit("Sell Exit", from_entry = "Sell", stop = sigSL, limit = sigTP, comment_profit = "TP", comment_loss = "SL")
+    label.new(bar_index, high, "SELL", style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
+    if showLevels
+        line.new(bar_index, sigSL, bar_index + 12, sigSL, color = color.red, style = line.style_dashed)
+        line.new(bar_index, sigTP, bar_index + 12, sigTP, color = color.green, style = line.style_dashed)
+    alert("CRT Retest SELL on " + syminfo.ticker + ": candle closed back below the sweep candle low after a close-inside retest. Enter at next candle open. SL " + str.tostring(sigSL, format.mintick) + " TP " + str.tostring(sigTP, format.mintick), alert.freq_once_per_bar_close)
+
+if skipSig and showSkipped
+    label.new(bar_index, high, "skip", style = label.style_label_down, color = color.new(color.gray, 40), textcolor = color.white, size = size.tiny)
+
+if skipSig and alertSkipped
+    alert("CRT " + (confDir == 1 ? "BUY" : "SELL") + " confirmation CLOSED on " + syminfo.ticker + " but trade was skipped (filter / risk / open position). Check the chart.", alert.freq_once_per_bar_close)
+
+// =============================================================================
+// TRADE HISTORY TABLE (last 10 trades, newest first)
+//   Built from the strategy's own trade list, so it updates with every setting
+//   you change. R = (exit - entry) / (entry - stop), measured from the real fill.
+//   An open trade is shown first (grey) and is not counted in the total.
+// =============================================================================
+tblPos = tblPosIn == "Top Right" ? position.top_right : tblPosIn == "Bottom Right" ? position.bottom_right : tblPosIn == "Top Left" ? position.top_left : position.bottom_left
+var table histTbl = table.new(tblPos, 6, 12, bgcolor = color.new(#131722, 10), frame_color = color.gray, frame_width = 1, border_color = color.new(color.gray, 60), border_width = 1)
+
+if barstate.islast and showTable
+    string[] hdr = array.from("Date", "Side", "Type", "Entry", "Result", "R")
+    for c = 0 to 5
+        table.cell(histTbl, c, 0, hdr.get(c), text_color = color.white, bgcolor = color.new(color.gray, 30), text_size = size.small)
+
+    int nClosed = strategy.closedtrades
+    bool hasOpen = strategy.opentrades > 0
+    float totR = 0.0
+    int wins = 0
+    int done = 0
+
+    for r = 0 to 9
+        bool isOpenRow = hasOpen and r == 0
+        int ci = nClosed - 1 - (hasOpen ? r - 1 : r)
+        if isOpenRow or ci >= 0
+            int tEntry = na
+            float ep = na
+            float xp = na
+            bool isLong = true
+            string cmt = ""
+            string res = "OPEN"
+            if isOpenRow
+                tEntry := strategy.opentrades.entry_time(0)
+                ep := strategy.opentrades.entry_price(0)
+                xp := close
+                isLong := strategy.opentrades.size(0) > 0
+                cmt := strategy.opentrades.entry_comment(0)
+            else
+                tEntry := strategy.closedtrades.entry_time(ci)
+                ep := strategy.closedtrades.entry_price(ci)
+                xp := strategy.closedtrades.exit_price(ci)
+                isLong := strategy.closedtrades.size(ci) > 0
+                cmt := strategy.closedtrades.entry_comment(ci)
+                res := strategy.closedtrades.exit_comment(ci)
+                if res == ""
+                    res := "EXIT"
+
+            string[] parts = str.split(cmt, "|")
+            string kind = parts.size() > 0 and parts.get(0) != "" ? parts.get(0) : "CRT"
+            float slp = parts.size() > 1 ? str.tonumber(parts.get(1)) : na
+            float rk = math.abs(ep - slp)
+            float rr = rk > 0 ? (isLong ? xp - ep : ep - xp) / rk : na
+
+            color resBg = isOpenRow ? color.new(color.gray, 40) : nz(rr) >= 0 ? color.new(color.green, 30) : color.new(color.red, 30)
+            table.cell(histTbl, 0, r + 1, str.format_time(tEntry, "MM-dd HH:mm", tblTz), text_color = color.white, text_size = size.small)
+            table.cell(histTbl, 1, r + 1, isLong ? "BUY" : "SELL", text_color = isLong ? color.lime : color.red, text_size = size.small)
+            table.cell(histTbl, 2, r + 1, kind, text_color = color.white, text_size = size.small)
+            table.cell(histTbl, 3, r + 1, str.tostring(ep, format.mintick), text_color = color.white, text_size = size.small)
+            table.cell(histTbl, 4, r + 1, res, text_color = color.white, bgcolor = resBg, text_size = size.small)
+            table.cell(histTbl, 5, r + 1, na(rr) ? "-" : (rr >= 0 ? "+" : "") + str.tostring(rr, "#.##") + "R", text_color = color.white, bgcolor = resBg, text_size = size.small)
+            if not isOpenRow
+                done += 1
+                totR += nz(rr)
+                if nz(rr) > 0
+                    wins += 1
+        else
+            for c = 0 to 5
+                table.cell(histTbl, c, r + 1, "", text_size = size.small)
+
+    table.cell(histTbl, 0, 11, "Total", text_color = color.white, bgcolor = color.new(color.gray, 30), text_size = size.small)
+    table.cell(histTbl, 1, 11, "", bgcolor = color.new(color.gray, 30), text_size = size.small)
+    table.cell(histTbl, 2, 11, "", bgcolor = color.new(color.gray, 30), text_size = size.small)
+    table.cell(histTbl, 3, 11, "", bgcolor = color.new(color.gray, 30), text_size = size.small)
+    table.cell(histTbl, 4, 11, str.tostring(wins) + "/" + str.tostring(done) + " win", text_color = color.white, bgcolor = color.new(color.gray, 30), text_size = size.small)
+    table.cell(histTbl, 5, 11, (totR >= 0 ? "+" : "") + str.tostring(totR, "#.##") + "R", text_color = color.white, bgcolor = totR >= 0 ? color.new(color.green, 30) : color.new(color.red, 30), text_size = size.small)
