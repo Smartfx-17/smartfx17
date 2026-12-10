@@ -1,0 +1,499 @@
+//@version=5
+indicator("ORB - Breakout / Retest / Fakeout", "ORB 3-Setup", overlay=true, max_labels_count=500, max_lines_count=500, max_boxes_count=100)
+
+// ══ INPUTS ════════════════════════════════════════════════════════════════
+g_or = "Opening Range"
+market     = input.string("New York", "Market session", options=["New York", "London", "Custom"], group=g_or)
+customTz   = input.string("America/New_York", "Custom timezone (Custom only)", group=g_or)
+customWin  = input.session("0930-1600", "Custom window (Custom only)", group=g_or)
+orDur      = input.string("15 min", "ORB duration", options=["15 min", "30 min"], group=g_or, tooltip="Range is measured from the start of the session. Use a 15m chart or lower for 15 min ORB, 30m or lower for 30 min ORB.")
+tz         = market == "New York" ? "America/New_York" : market == "London" ? "Europe/London" : customTz
+daySession = market == "New York" ? "0930-1600" : market == "London" ? "0800-1630" : customWin
+orColor    = input.color(color.new(color.gray, 20), "Range line color", group=g_or)
+orFill     = input.color(color.new(color.gray, 85), "Range fill color", group=g_or)
+
+g_set = "Trade Options"
+showBrk    = input.bool(true, "Always show FIRST breakout marker on each side (up and down)", group=g_set, tooltip="Prints a marker on the first close outside the range, upside and downside, every day, no matter what the trade settings are.")
+useBO      = input.bool(true, "1) Breakout  (enter on first close outside range)", group=g_set)
+useRT      = input.bool(true, "2) Retest  (enter on pullback to range edge + rejection)", group=g_set)
+useFK      = input.bool(true, "3) Fakeout  (enter against a failed breakout)", group=g_set)
+allowLong  = input.bool(true, "Allow Longs", group=g_set)
+allowShort = input.bool(true, "Allow Shorts", group=g_set)
+bufMult    = input.float(0.05, "Breakout buffer (x ATR)", minval=0.0, step=0.05, group=g_set)
+zoneMult   = input.float(0.15, "Retest zone (x ATR)", minval=0.0, step=0.05, group=g_set)
+retestMax  = input.int(60, "Max bars from breakout to retest", minval=2, group=g_set)
+leaveMult  = input.float(0.5, "Retest: price must first move away from edge (x ATR)", minval=0.0, step=0.1, group=g_set)
+maxTrades  = input.int(1, "Max trades per day (all setups, both sides)", minval=1, maxval=10, group=g_set)
+retestMode = input.string("Wick retest, close outside", "Retest mode", options=["Wick retest, close outside", "Close inside, then confirm outside"], group=g_set, tooltip="Wick: break out, pull back so a wick touches the line, candle closes outside.\nClose inside: break out, a candle closes back inside, then a new candle closes outside again.")
+failMax    = input.int(10, "Max bars for breakout to count as fakeout", minval=1, group=g_set)
+
+g_lv = "SL / TP"
+slMode     = input.string("Opposite OR side", "Stop loss (Breakout / Retest)", options=["Opposite OR side", "OR midpoint", "ATR"], group=g_lv)
+slAtrMult  = input.float(1.5, "ATR stop (x ATR, if ATR mode)", minval=0.1, step=0.1, group=g_lv)
+rtSlMode   = input.string("Beyond retest candle", "Stop loss (Retest trades)", options=["Beyond retest candle", "Same as Breakout stop"], group=g_lv, tooltip="Beyond retest candle: Wick mode = beyond the retest candle. Close-inside mode = beyond the pullback low/high.")
+tp1R       = input.float(1.0, "TP1 (R)", minval=0.1, step=0.1, group=g_lv)
+tp2R       = input.float(2.0, "TP2 (R)", minval=0.1, step=0.1, group=g_lv)
+tp3R       = input.float(3.0, "TP3 (R)", minval=0.1, step=0.1, group=g_lv)
+showLabels = input.bool(true, "Show trade label", group=g_lv)
+showLevels = input.bool(true, "Show Entry / SL / TP lines", group=g_lv)
+lineLen    = input.int(15, "Level line length (bars)", minval=3, maxval=100, group=g_lv)
+
+g_h = "Trade History (last 10)"
+showTable  = input.bool(true, "Show history table", group=g_h)
+tblPosIn   = input.string("Top Right", "Table position", options=["Top Right", "Bottom Right", "Top Left", "Bottom Left"], group=g_h)
+showMarks  = input.bool(true, "Show result marks on chart (TP / SL)", group=g_h)
+showDayLbl = input.bool(true, "Show daily trade summary above each ORB box", group=g_h)
+tpS1       = input.float(40, "Exit % at TP1", minval=0, maxval=100, group=g_h)
+tpS2       = input.float(30, "Exit % at TP2", minval=0, maxval=100, group=g_h)
+tpS3       = input.float(30, "Exit % at TP3", minval=0, maxval=100, group=g_h)
+beAfterTp1 = input.bool(false, "Move SL to breakeven after TP1", group=g_h)
+closeEOD   = input.bool(true, "Close open simulated trades at session end", group=g_h)
+
+atr = ta.atr(14)
+bool modeA = retestMode == "Close inside, then confirm outside"
+
+// ── trade tracking for history
+type Trade
+    bool   isLong
+    string kind
+    int    t
+    int    bar
+    float  entry
+    float  sl
+    float  tp1
+    float  tp2
+    float  tp3
+    float  risk
+    int    day
+    label  dl
+    int    hits   = 0
+    float  rr     = 0.0
+    float  remain = 100.0
+    bool   isOpen = true
+    string result = "OPEN"
+
+var array<Trade> trades = array.new<Trade>()
+totSplit = math.max(tpS1 + tpS2 + tpS3, 0.0001)
+w1 = tpS1 / totSplit
+w2 = tpS2 / totSplit
+w3 = tpS3 / totSplit
+
+// ══ OPENING RANGE ═════════════════════════════════════════════════════════
+orMin = orDur == "15 min" ? 15 : 30
+inDay = not na(time(timeframe.period, daySession, tz))
+newDay = inDay and not inDay[1]
+var float orH = na
+var float orL = na
+var int dayStartTime = na
+var int dayStartBar = na
+var bool dayHadTrade = false
+if newDay
+    if showDayLbl and not na(dayStartBar) and not dayHadTrade and not na(orH)
+        label.new(dayStartBar, orH, str.format_time(dayStartTime, "MM-dd", tz) + "\nNo trade", style=label.style_label_lower_left, color=color.new(#131722, 25), textcolor=color.silver, size=size.small, textalign=text.align_left)
+    dayStartTime := time
+    dayStartBar := bar_index
+    dayHadTrade := false
+inOR  = inDay and not na(dayStartTime) and time < dayStartTime + orMin * 60 * 1000
+newOR = inOR and not inOR[1]
+
+if barstate.islast and timeframe.in_seconds() > orMin * 60
+    label.new(bar_index, high, "Chart timeframe is larger than the ORB duration.\nSwitch to " + str.tostring(orMin) + "m or lower.", style=label.style_label_down, color=color.red, textcolor=color.white, size=size.small)
+
+var bool  orDone = false
+var bool  dayLive = false
+var box   orBox = na
+
+// side states
+var bool upBroken = false
+var int  upBrkBar = na
+var float upExt = na
+var bool dnBroken = false
+var int  dnBrkBar = na
+var float dnExt = na
+var bool  upLeft = false
+var bool  dnLeft = false
+var bool  upInside = false
+var bool  dnInside = false
+var float upPbLow = na
+var float dnPbHigh = na
+var int   tradesToday = 0
+
+// first-breakout-of-the-day flags (one per side)
+var bool brkUpDone = false
+var bool brkDnDone = false
+
+// one-per-day flags for each setup
+var bool boL_t = false
+var bool rtL_t = false
+var bool fkL_t = false
+var bool boS_t = false
+var bool rtS_t = false
+var bool fkS_t = false
+
+if newOR
+    orH := high
+    orL := low
+    orDone := false
+    dayLive := true
+    upBroken := false
+    dnBroken := false
+    upLeft := false
+    dnLeft := false
+    upInside := false
+    dnInside := false
+    upPbLow := na
+    dnPbHigh := na
+    tradesToday := 0
+    brkUpDone := false
+    brkDnDone := false
+    boL_t := false
+    rtL_t := false
+    fkL_t := false
+    boS_t := false
+    rtS_t := false
+    fkS_t := false
+    orBox := box.new(bar_index, high, bar_index, low, border_color=orColor, bgcolor=orFill)
+else if inOR
+    orH := math.max(orH, high)
+    orL := math.min(orL, low)
+
+if inOR and not na(orBox)
+    box.set_top(orBox, orH)
+    box.set_bottom(orBox, orL)
+
+if not inOR and inOR[1]
+    orDone := true
+
+// session over: nothing is live, no more signals until the next day's range
+if not inDay
+    dayLive := false
+    upBroken := false
+    dnBroken := false
+    upInside := false
+    dnInside := false
+
+if inDay and dayLive and not na(orBox)
+    box.set_right(orBox, bar_index)
+
+plot(dayLive ? orH : na, "OR High", orColor, 2, plot.style_linebr)
+plot(dayLive ? orL : na, "OR Low",  orColor, 2, plot.style_linebr)
+
+// ══ SL / DRAW HELPERS ═════════════════════════════════════════════════════
+f_sl(bool isLong) =>
+    slMode == "Opposite OR side" ? (isLong ? orL : orH) : slMode == "OR midpoint" ? (orH + orL) / 2 : (isLong ? close - atr * slAtrMult : close + atr * slAtrMult)
+
+f_draw(bool isLong, string kind, float entry, float sl) =>
+    risk = math.abs(entry - sl)
+    if risk > syminfo.mintick
+        sgn = isLong ? 1 : -1
+        tp1 = entry + sgn * risk * tp1R
+        tp2 = entry + sgn * risk * tp2R
+        tp3 = entry + sgn * risk * tp3R
+        col = kind == "Breakout" ? color.blue : kind == "Retest" ? color.teal : color.orange
+        if showLevels
+            line.new(bar_index, entry, bar_index + lineLen, entry, color=color.gray, width=1)
+            line.new(bar_index, sl,    bar_index + lineLen, sl,    color=color.red, width=1)
+            line.new(bar_index, tp1,   bar_index + lineLen, tp1,   color=color.green, width=1)
+            line.new(bar_index, tp2,   bar_index + lineLen, tp2,   color=color.green, width=1)
+            line.new(bar_index, tp3,   bar_index + lineLen, tp3,   color=color.green, width=1)
+        if showLabels
+            txt = (isLong ? "BUY " : "SELL ") + kind + "\n" +
+                  "Entry: " + str.tostring(entry, format.mintick) + "\n" +
+                  "SL: "    + str.tostring(sl, format.mintick) + "\n" +
+                  "TP1: "   + str.tostring(tp1, format.mintick) + " (" + str.tostring(tp1R) + "R)\n" +
+                  "TP2: "   + str.tostring(tp2, format.mintick) + " (" + str.tostring(tp2R) + "R)\n" +
+                  "TP3: "   + str.tostring(tp3, format.mintick) + " (" + str.tostring(tp3R) + "R)"
+            label.new(bar_index + lineLen, entry, txt, style=label.style_label_left, color=col, textcolor=color.white, size=size.small)
+    true
+
+f_open(bool isLong, string kind, float entry, float sl) =>
+    risk = math.abs(entry - sl)
+    if risk > syminfo.mintick
+        sgn = isLong ? 1 : -1
+        label dl = na
+        if trades.size() > 0
+            for k = 0 to trades.size() - 1
+                t0 = trades.get(k)
+                if t0.day == dayStartTime
+                    dl := t0.dl
+        if na(dl)
+            dl := label.new(dayStartBar, orH, "", style=label.style_label_lower_left, color=color.new(color.gray, 40), textcolor=color.white, size=size.small, textalign=text.align_left)
+        trades.push(Trade.new(isLong, kind, time, bar_index, entry, sl, entry + sgn * risk * tp1R, entry + sgn * risk * tp2R, entry + sgn * risk * tp3R, risk, dayStartTime, dl))
+        if trades.size() > 10
+            trades.shift()
+    true
+
+f_go(bool isLong, string kind, float entry, float sl) =>
+    f_draw(isLong, kind, entry, sl)
+    f_open(isLong, kind, entry, sl)
+    true
+
+// ══ SIGNAL ENGINE ═════════════════════════════════════════════════════════
+bool boLong  = false
+bool rtLong  = false
+bool fkLong  = false
+bool boShort = false
+bool rtShort = false
+bool fkShort = false
+bool brkUp   = false   // first close above range today (marker only)
+bool brkDn   = false   // first close below range today (marker only)
+float fkLongSL  = na
+float fkShortSL = na
+float rtLongSL  = na
+float rtShortSL = na
+
+canTrade = dayLive and orDone and not inOR and inDay
+buf  = atr * bufMult
+zone = atr * zoneMult
+
+if canTrade
+    // ── UPSIDE: breakout above OR high
+    if upBroken
+        upLeft := upLeft or (upExt - orH) >= atr * leaveMult
+        upExt := math.max(upExt, high)
+        if upInside
+            upPbLow := math.min(upPbLow, low)
+
+    if not upBroken and close > orH + buf
+        upBroken := true
+        upBrkBar := bar_index
+        upExt := high
+        upLeft := false
+        upInside := false
+        upPbLow := na
+        if not brkUpDone
+            brkUp := true
+            brkUpDone := true
+        if useBO and allowLong and not boL_t and tradesToday < maxTrades
+            boLong := true
+            boL_t := true
+            tradesToday += 1
+    else if upBroken
+        age = bar_index - upBrkBar
+        if close < orH
+            // closed back inside the range
+            bool fkDone = false
+            if useFK and allowShort and not fkS_t and age <= failMax and tradesToday < maxTrades
+                fkShort := true
+                fkS_t := true
+                fkShortSL := upExt + atr * 0.1
+                tradesToday += 1
+                fkDone := true
+            if modeA and useRT and not fkDone and age <= retestMax and close >= orL
+                // close-inside retest: remember the pullback, wait for confirmation outside
+                if not upInside
+                    upInside := true
+                    upPbLow := low
+            else
+                upBroken := false
+                upInside := false
+        else if modeA and upInside and age <= retestMax and close > orH + buf and not rtL_t
+            // confirmation: closed outside again
+            if useRT and allowLong and tradesToday < maxTrades
+                rtLong := true
+                rtL_t := true
+                tradesToday += 1
+                rtLongSL := rtSlMode == "Beyond retest candle" ? upPbLow - atr * 0.1 : na
+            upBroken := false
+            upInside := false
+        else if not modeA and age > 0 and age <= retestMax and upLeft and low <= orH + zone and close > orH and close > open and not rtL_t
+            // wick retest: touched the line, closed outside
+            if useRT and allowLong and tradesToday < maxTrades
+                rtLong := true
+                rtL_t := true
+                tradesToday += 1
+                rtLongSL := rtSlMode == "Beyond retest candle" ? low - atr * 0.1 : na
+
+    // ── DOWNSIDE: breakdown below OR low
+    if dnBroken
+        dnLeft := dnLeft or (orL - dnExt) >= atr * leaveMult
+        dnExt := math.min(dnExt, low)
+        if dnInside
+            dnPbHigh := math.max(dnPbHigh, high)
+
+    if not dnBroken and close < orL - buf
+        dnBroken := true
+        dnBrkBar := bar_index
+        dnExt := low
+        dnLeft := false
+        dnInside := false
+        dnPbHigh := na
+        if not brkDnDone
+            brkDn := true
+            brkDnDone := true
+        if useBO and allowShort and not boS_t and tradesToday < maxTrades
+            boShort := true
+            boS_t := true
+            tradesToday += 1
+    else if dnBroken
+        age = bar_index - dnBrkBar
+        if close > orL
+            // closed back inside the range
+            bool fkDone = false
+            if useFK and allowLong and not fkL_t and age <= failMax and tradesToday < maxTrades
+                fkLong := true
+                fkL_t := true
+                fkLongSL := dnExt - atr * 0.1
+                tradesToday += 1
+                fkDone := true
+            if modeA and useRT and not fkDone and age <= retestMax and close <= orH
+                if not dnInside
+                    dnInside := true
+                    dnPbHigh := high
+            else
+                dnBroken := false
+                dnInside := false
+        else if modeA and dnInside and age <= retestMax and close < orL - buf and not rtS_t
+            // confirmation: closed outside again
+            if useRT and allowShort and tradesToday < maxTrades
+                rtShort := true
+                rtS_t := true
+                tradesToday += 1
+                rtShortSL := rtSlMode == "Beyond retest candle" ? dnPbHigh + atr * 0.1 : na
+            dnBroken := false
+            dnInside := false
+        else if not modeA and age > 0 and age <= retestMax and dnLeft and high >= orL - zone and close < orL and close < open and not rtS_t
+            // wick retest: touched the line, closed outside
+            if useRT and allowShort and tradesToday < maxTrades
+                rtShort := true
+                rtS_t := true
+                tradesToday += 1
+                rtShortSL := rtSlMode == "Beyond retest candle" ? high + atr * 0.1 : na
+
+// ══ TRADE MANAGEMENT (simulated results for history) ═════════════════════
+// SL is checked first on each bar (conservative if SL and TP are both inside one bar)
+// When the session ends, any open trade is closed at that bar's close (if enabled)
+if trades.size() > 0
+    for i = 0 to trades.size() - 1
+        tr = trades.get(i)
+        if tr.isOpen and bar_index > tr.bar
+            bool eod = closeEOD and not inDay
+            bool stopped = not eod and (tr.isLong ? low <= tr.sl : high >= tr.sl)
+            bool finished = false
+            float exitPx = na
+            if eod
+                float eodR = (tr.isLong ? close - tr.entry : tr.entry - close) / tr.risk
+                tr.rr := tr.rr + tr.remain / 100 * eodR
+                tr.remain := 0.0
+                finished := true
+                exitPx := close
+            else if stopped
+                float slR = (tr.isLong ? tr.sl - tr.entry : tr.entry - tr.sl) / tr.risk
+                tr.rr := tr.rr + tr.remain / 100 * slR
+                tr.remain := 0.0
+                finished := true
+                exitPx := tr.sl
+            else
+                if tr.hits < 1 and (tr.isLong ? high >= tr.tp1 : low <= tr.tp1)
+                    tr.rr := tr.rr + w1 * tp1R
+                    tr.remain := tr.remain - w1 * 100
+                    tr.hits := 1
+                    if beAfterTp1
+                        tr.sl := tr.entry
+                if tr.hits < 2 and (tr.isLong ? high >= tr.tp2 : low <= tr.tp2)
+                    tr.rr := tr.rr + w2 * tp2R
+                    tr.remain := tr.remain - w2 * 100
+                    tr.hits := 2
+                if tr.hits < 3 and (tr.isLong ? high >= tr.tp3 : low <= tr.tp3)
+                    tr.rr := tr.rr + w3 * tp3R
+                    tr.remain := 0.0
+                    tr.hits := 3
+                    finished := true
+                    exitPx := tr.tp3
+            if finished
+                tr.isOpen := false
+                tr.result := tr.hits == 0 ? (eod ? "EOD" : "SL") : "TP" + str.tostring(tr.hits)
+                if showMarks
+                    label.new(bar_index, exitPx, tr.result + " " + (tr.rr >= 0 ? "+" : "") + str.tostring(tr.rr, "#.##") + "R", style=label.style_label_left, color=tr.rr >= 0 ? color.new(color.green, 10) : color.new(color.red, 10), textcolor=color.white, size=size.tiny)
+
+// ══ DRAW TRADES ═══════════════════════════════════════════════════════════
+if boLong or rtLong or fkLong or boShort or rtShort or fkShort
+    dayHadTrade := true
+if boLong
+    f_go(true,  "Breakout", close, f_sl(true))
+if rtLong
+    f_go(true,  "Retest",   close, na(rtLongSL) ? f_sl(true) : rtLongSL)
+if fkLong
+    f_go(true,  "Fakeout",  close, fkLongSL)
+if boShort
+    f_go(false, "Breakout", close, f_sl(false))
+if rtShort
+    f_go(false, "Retest",   close, na(rtShortSL) ? f_sl(false) : rtShortSL)
+if fkShort
+    f_go(false, "Fakeout",  close, fkShortSL)
+
+// ══ DAILY SUMMARY LABELS (above each ORB box) ═════════════════════════════
+if showDayLbl and trades.size() > 0
+    for i = 0 to trades.size() - 1
+        a = trades.get(i)
+        string txt = str.format_time(a.day, "MM-dd", tz) + "\n"
+        float net = 0.0
+        bool anyOpen = false
+        for j = 0 to trades.size() - 1
+            b = trades.get(j)
+            if b.day == a.day
+                txt := txt + (b.isLong ? "BUY " : "SELL ") + b.kind + " " + b.result + " " + (b.rr >= 0 ? "+" : "") + str.tostring(b.rr, "#.##") + "R\n"
+                net += b.rr
+                if b.isOpen
+                    anyOpen := true
+        label.set_text(a.dl, txt)
+        label.set_color(a.dl, anyOpen ? color.new(color.gray, 35) : net >= 0 ? color.new(color.green, 35) : color.new(color.red, 35))
+
+// ══ MARKERS ═══════════════════════════════════════════════════════════════
+// First breakout of the day on each side (shown even when no trade is taken)
+plotshape(showBrk and brkUp and not boLong,  "Range Break Up",   shape.diamond, location.belowbar, color.new(color.blue, 0), size=size.small, text="BRK")
+plotshape(showBrk and brkDn and not boShort, "Range Break Down", shape.diamond, location.abovebar, color.new(color.blue, 0), size=size.small, text="BRK")
+
+plotshape(boLong,  "Breakout Long",  shape.triangleup,   location.belowbar, color.blue,   size=size.small, text="BO")
+plotshape(rtLong,  "Retest Long",    shape.triangleup,   location.belowbar, color.teal,   size=size.small, text="RT")
+plotshape(fkLong,  "Fakeout Long",   shape.triangleup,   location.belowbar, color.orange, size=size.small, text="FK")
+plotshape(boShort, "Breakout Short", shape.triangledown, location.abovebar, color.blue,   size=size.small, text="BO")
+plotshape(rtShort, "Retest Short",   shape.triangledown, location.abovebar, color.teal,   size=size.small, text="RT")
+plotshape(fkShort, "Fakeout Short",  shape.triangledown, location.abovebar, color.orange, size=size.small, text="FK")
+
+// ══ ALERTS ════════════════════════════════════════════════════════════════
+alertcondition(brkUp,   "ORB First Break Up",   "ORB first break UP")
+alertcondition(brkDn,   "ORB First Break Down", "ORB first break DOWN")
+alertcondition(boLong,  "ORB Breakout Long",  "ORB Breakout BUY")
+alertcondition(rtLong,  "ORB Retest Long",    "ORB Retest BUY")
+alertcondition(fkLong,  "ORB Fakeout Long",   "ORB Fakeout BUY")
+alertcondition(boShort, "ORB Breakout Short", "ORB Breakout SELL")
+alertcondition(rtShort, "ORB Retest Short",   "ORB Retest SELL")
+alertcondition(fkShort, "ORB Fakeout Short",  "ORB Fakeout SELL")
+
+// ══ TRADE HISTORY TABLE (last 10) ═════════════════════════════════════════
+tblPos = tblPosIn == "Top Right" ? position.top_right : tblPosIn == "Bottom Right" ? position.bottom_right : tblPosIn == "Top Left" ? position.top_left : position.bottom_left
+var table histTbl = table.new(tblPos, 6, 12, bgcolor=color.new(#131722, 10), frame_color=color.gray, frame_width=1, border_color=color.new(color.gray, 60), border_width=1)
+
+if barstate.islast and showTable
+    string[] hdr = array.from("Date", "Side", "Type", "Entry", "Result", "R")
+    for c = 0 to 5
+        table.cell(histTbl, c, 0, hdr.get(c), text_color=color.white, bgcolor=color.new(color.gray, 30), text_size=size.small)
+    int n = trades.size()
+    float totR = 0.0
+    int wins = 0
+    int done = 0
+    for r = 0 to 9
+        if r < n
+            tr = trades.get(n - 1 - r)
+            color resBg = tr.isOpen ? color.new(color.gray, 40) : tr.rr >= 0 ? color.new(color.green, 30) : color.new(color.red, 30)
+            table.cell(histTbl, 0, r + 1, str.format_time(tr.t, "MM-dd HH:mm", tz), text_color=color.white, text_size=size.small)
+            table.cell(histTbl, 1, r + 1, tr.isLong ? "BUY" : "SELL", text_color=tr.isLong ? color.lime : color.red, text_size=size.small)
+            table.cell(histTbl, 2, r + 1, tr.kind, text_color=color.white, text_size=size.small)
+            table.cell(histTbl, 3, r + 1, str.tostring(tr.entry, format.mintick), text_color=color.white, text_size=size.small)
+            table.cell(histTbl, 4, r + 1, tr.result, text_color=color.white, bgcolor=resBg, text_size=size.small)
+            table.cell(histTbl, 5, r + 1, (tr.rr >= 0 ? "+" : "") + str.tostring(tr.rr, "#.##") + "R", text_color=color.white, bgcolor=resBg, text_size=size.small)
+            if not tr.isOpen
+                totR += tr.rr
+                done += 1
+                if tr.rr > 0
+                    wins += 1
+        else
+            for c = 0 to 5
+                table.cell(histTbl, c, r + 1, "", text_size=size.small)
+    table.cell(histTbl, 0, 11, "Total", text_color=color.white, bgcolor=color.new(color.gray, 30), text_size=size.small)
+    table.cell(histTbl, 1, 11, "", bgcolor=color.new(color.gray, 30), text_size=size.small)
+    table.cell(histTbl, 2, 11, "", bgcolor=color.new(color.gray, 30), text_size=size.small)
+    table.cell(histTbl, 3, 11, "", bgcolor=color.new(color.gray, 30), text_size=size.small)
+    table.cell(histTbl, 4, 11, str.tostring(wins) + "/" + str.tostring(done) + " win", text_color=color.white, bgcolor=color.new(color.gray, 30), text_size=size.small)
+    table.cell(histTbl, 5, 11, (totR >= 0 ? "+" : "") + str.tostring(totR, "#.##") + "R", text_color=color.white, bgcolor=totR >= 0 ? color.new(color.green, 30) : color.new(color.red, 30), text_size=size.small)
