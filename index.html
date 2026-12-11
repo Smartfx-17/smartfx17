@@ -120,6 +120,22 @@ svg .m{fill:var(--muted);font:11px system-ui,sans-serif}
 svg .up{fill:var(--accent);stroke:var(--accent)}
 svg .dn{fill:var(--red);stroke:var(--red)}
 svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.libtabs,.libctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.libtabs button,.libctl button{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:.9rem}
+.libtabs button.on,.libctl button.on{background:var(--accent);color:#04120d;border-color:var(--accent);font-weight:600}
+#libQ{width:100%;max-width:340px;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:12px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px;margin-top:10px}
+.libgrid.wide{grid-template-columns:1fr}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pfig{background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.pfig svg{width:100%;height:auto;display:block}
+.pcard h3{margin:0;font-size:1.05rem}
+.pcard p{margin:0;color:#cfd8e6;font-size:.88rem}
+.pcard .ptip{color:var(--muted)}
+.ptags{display:flex;gap:6px;flex-wrap:wrap}
+.pb{font-size:.72rem;padding:2px 9px;border-radius:99px;background:rgba(141,154,176,.15);color:var(--muted)}
+.pb.bull{background:rgba(25,211,162,.15);color:var(--accent)}
+.pb.bear{background:rgba(240,80,110,.15);color:var(--red)}
 @media print{
  body *{visibility:hidden}
  #course,#course *{visibility:visible}
@@ -141,6 +157,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
         <li><a href="#home" data-p="home">Home</a></li>
         <li><a href="#downloads" data-p="downloads">Downloads</a></li>
         <li><a href="#course" data-p="course">Free Course</a></li>
+        <li><a href="#patterns" data-p="patterns">Pattern Library</a></li>
         <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
         <li><a href="#contact" data-p="contact">Contact</a></li>
       </ul>
@@ -160,6 +177,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
       <p>From your first candle to your own trading plan. A free step-by-step course, simple guides and educational chart tools. For learning only, never financial advice.</p>
       <div class="cta">
         <a class="btn primary" href="#course">Start the free course</a>
+        <a class="btn" href="#patterns">Pattern library</a>
       </div>
     </div>
   </div>
@@ -303,6 +321,23 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
     </div>
   </section>
 
+  <!-- ============ PATTERN LIBRARY ============ -->
+  <section class="pg" id="patterns" style="padding-top:0">
+    <div class="pagehead"><div class="wrap">
+      <span class="badge">Visual library</span>
+      <h1>Pattern Library</h1>
+      <p>Common candlestick and chart patterns, drawn and explained simply. Education only.</p>
+    </div></div>
+    <div class="wrap" style="padding-top:28px">
+      <div class="libtabs" id="libTabs"></div>
+      <div class="libctl" id="libCtl"></div>
+      <input id="libQ" type="search" placeholder="Search a pattern, for example engulfing" aria-label="Search patterns">
+      <p class="meta" id="libInfo"></p>
+      <div class="libgrid" id="libOut"></div>
+      <div class="risk" style="margin-top:28px"><b>Remember:</b> a pattern is a clue, not a signal. Check the location (a key zone), the trend, and wait for a confirming candle close. No pattern works every time. Practise on demo.</div>
+    </div>
+  </section>
+
   <!-- ============ DISCLAIMER ============ -->
   <section class="pg" id="disclaimer" style="padding-top:0">
     <div class="pagehead"><div class="wrap">
@@ -351,7 +386,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 </main>
 
 <footer>
-  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
+  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#patterns">Pattern Library</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
   <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub · For education only. Not financial advice.</div>
 </footer>
 <div class="modal" id="modal" aria-hidden="true">
@@ -563,7 +598,7 @@ const VIS0=[
   candle(380,40,98,102,160,"up")+candle(445,60,62,90,160,"up")+candle(510,30,122,140,150,"dn")+candle(575,50,50,150,150,"up")+
   T(380,200,"Doji","t","middle")+T(445,200,"Hammer","t","middle")+T(510,200,"Shoot. star","t","middle")+T(575,200,"Marubozu","t","middle")),
   "Left: the parts of a candle (body = open to close, wicks = high and low). Right: four single-candle patterns."),
- ()=>fig(S("640 190",'<rect x="20" y="60" width="600" height="26" fill="var(--accent)" opacity=".15"/><rect x="20" y="130" width="600" height="26" fill="var(--red)" opacity=".15"/>'+T(26,78,"Resistance zone","m")+T(26,148,"Support zone","m")+'<polyline class="ln" stroke="var(--text)" points="40,110 100,148 160,110 230,70 300,118 370,145 430,105 500,72 560,100 610,125"/>'+candle(160,92,100,118,132,"up")),"Support and resistance are zones, not single lines. Price often stalls or turns where it has turned before.")
+ ()=>fig(S("640 190",'<rect x="20" y="60" width="600" height="26" fill="var(--red)" opacity=".18"/><rect x="20" y="130" width="600" height="26" fill="var(--accent)" opacity=".18"/>'+T(500,78,"Resistance zone","m")+T(500,148,"Support zone","m")+'<polyline class="ln" stroke="var(--text)" points="40,110 100,148 160,110 230,70 300,118 370,145 430,105 480,72"/>'+candle(370,126,132,148,158,"up")),"Support and resistance are zones, not single lines. Price often stalls or turns where it has turned before.")
 ],
 [
  ()=>fig(S("640 215",'<polyline class="ln" stroke="var(--accent)" points="30,170 90,110 125,140 200,70 235,98 300,30"/>'+T(90,100,"HH","t","middle")+T(200,60,"HH","t","middle")+T(300,20,"HH","t","middle")+T(125,160,"HL","m","middle")+T(235,118,"HL","m","middle")+T(160,205,"Uptrend: higher highs + higher lows","t","middle")+
@@ -841,11 +876,151 @@ const VIS=[NEWV.start,V0[0],V0[1],NEWV.combo,V0[2],NEWV.pa,NEWV.sd,NEWV.liq,NEWV
 const WCOL=["#9bd65a","#19d3a2","#3b82f6","#ec7ad0","#f5b84b","#8b5cf6","#22c3e6","#3b82f6","#f5b84b","#19d3a2","#ec7ad0","#f0506e","#9bd65a","#8b5cf6","#22c3e6","#f0506e"];
 const WIC=["🌱","🌍","🕯️","🔗","📈","🧭","🟦","💧","⚡","🧰","📰","🛡️","🏆","🧩","🔬","🧠"];
 
+/* ===== Pattern library ===== */
+const arrow=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>[(x2-8*Math.cos(a+d)).toFixed(1),(y2-8*Math.sin(a+d)).toFixed(1)],p=h(.45),q=h(-.45);return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="2"/><polygon points="'+x2+','+y2+' '+p[0]+','+p[1]+' '+q[0]+','+q[1]+'" fill="'+c+'"/>'};
+function miniInner(cs,prior,exp){
+ const hi=Math.max(...cs.map(c=>c[1])),lo=Math.min(...cs.map(c=>c[2])),y=p=>12+(hi-p)/((hi-lo)||1)*104,n=cs.length,st=Math.min(30,92/n),bw=Math.min(16,st*.6),x0=104-(n-1)*st/2;
+ let s='';
+ cs.forEach((c,i)=>{const x=x0+i*st,cl=c[3]>=c[0]?"up":"dn",t=y(Math.max(c[0],c[3])),b=y(Math.min(c[0],c[3]));
+  s+='<line x1="'+x+'" x2="'+x+'" y1="'+y(c[1])+'" y2="'+y(c[2])+'" class="'+cl+'" stroke-width="2"/><rect x="'+(x-bw/2)+'" y="'+t+'" width="'+bw+'" height="'+Math.max(b-t,2)+'" class="'+cl+'"/>'});
+ if(prior){const f=cs[0],ym=y((f[0]+f[3])/2);s+='<line x1="10" y1="'+(prior==="down"?Math.max(ym-34,8):Math.min(ym+34,122))+'" x2="'+(x0-bw/2-4)+'" y2="'+ym+'" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>'}
+ if(exp){const l=cs[n-1],yl=y(l[3]),xl=x0+(n-1)*st+bw/2+6;{const sy=exp==="up"?Math.max(yl,48):Math.min(yl,82);s+=arrow(xl+8,sy,xl+8,exp==="up"?Math.max(sy-38,6):Math.min(sy+38,124),exp==="up"?"var(--accent)":"var(--red)")}}
+ return s}
+const mini=(cs,p,e)=>S("200 130",miniInner(cs,p,e));
+
+/* name, bias, group, candles[o,h,l,c], prior trend, expected move, what it is, how to use */
+const CANDLES=[
+["Bullish Marubozu","bull",1,[[20,80,20,80]],null,"up","One long green candle with no (or tiny) wicks. Buyers controlled the whole period from open to close.","Shows strong momentum. After a pullback to a zone it can start a move. After a long run it may be late. Stop below its low."],
+["Bearish Marubozu","bear",1,[[80,80,20,20]],null,"down","One long red candle with no (or tiny) wicks. Sellers controlled everything from open to close.","Shows strong selling. Best used as a sign of momentum after a break of support. Stop above its high."],
+["Spinning Top","neu",1,[[48,72,28,54]],null,null,"Small body with wicks on both sides. Buyers and sellers fought and neither won.","Means pause or indecision. After a strong move it warns that momentum is slowing. Wait for the next candle."],
+["Doji","neu",1,[[50,72,28,50]],null,null,"Open and close are almost equal, so the body is a thin line. The market is undecided.","Not a signal alone. Matters at a key level after a strong move. Trade only after the next candle breaks one side."],
+["Long-Legged Doji","neu",1,[[50,96,4,50]],null,null,"Very long wicks on both sides with open and close equal. Big swings but no winner. Common before big news.","High uncertainty. Do not trade it alone. Wait for the next candle to break the high or low."],
+["Dragonfly Doji","bull",1,[[78,80,8,79]],"down","up","Open, high and close near the top with a long lower wick. Sellers pushed down but buyers took it all back.","At support after a fall it can mark a bottom. Buy only after a green confirming candle. Stop under the low."],
+["Gravestone Doji","bear",1,[[22,92,20,21]],"up","down","Open, low and close near the bottom with a long upper wick. Buyers pushed up but sellers took it all back.","At resistance after a rise it can mark a top. Sell only after a red confirming candle. Stop above the high."],
+["Hammer","bull",1,[[58,64,8,63]],"down","up","Small body at the top, lower wick at least twice the body, after a fall. Sellers pushed price down but buyers rejected it.","Valid at support or a demand zone. Buy above the hammer high after a confirming candle. Stop under its low."],
+["Hanging Man","bear",1,[[63,64,8,58]],"up","down","Same shape as a hammer but after a rise. A warning that buyers are weakening.","Weak alone. Needs a red candle closing below its body. Best at resistance."],
+["Inverted Hammer","bull",1,[[30,88,28,36]],"down","up","Small body at the bottom with a long upper wick after a fall. Buyers tried to push up. A first sign sellers are tiring.","Needs a green confirming candle. At support it can start a bounce. Stop under its low."],
+["Shooting Star","bear",1,[[36,90,26,30]],"up","down","Small body at the bottom, long upper wick, after a rise. Buyers pushed up but sellers rejected it.","Valid at resistance. Sell below its low after confirmation. Stop above its high."],
+["Bullish Belt Hold","bull",1,[[20,70,20,64]],"down","up","Opens at the low and rises strongly with no lower wick after a fall. Buyers took control from the open.","Better at support. Use the low as your stop. Wait for the next candle to hold above its middle."],
+["Bearish Belt Hold","bear",1,[[80,80,30,36]],"up","down","Opens at the high and falls strongly with no upper wick after a rise. Sellers took control from the open.","Better at resistance. Use the high as your stop."],
+
+["Bullish Engulfing","bull",2,[[60,64,40,45],[42,70,38,66]],"down","up","A small red candle followed by a big green candle whose body fully covers it. Buyers overpowered sellers.","At support after a fall it is a strong buy idea. Enter above the engulfing high or after the next candle. Stop below the pattern low."],
+["Bearish Engulfing","bear",2,[[40,56,36,52],[56,60,28,32]],"up","down","A small green candle followed by a big red candle whose body fully covers it. Sellers overpowered buyers.","At resistance after a rise it is a strong sell idea. Enter below the engulfing low. Stop above the pattern high."],
+["Piercing Line","bull",2,[[75,78,40,45],[35,70,32,64]],"down","up","After a strong red candle, price opens lower but closes above the middle of the red body. Buyers fought back.","Weaker than engulfing. Needs support and a confirming candle."],
+["Dark Cloud Cover","bear",2,[[40,78,36,74],[82,85,45,52]],"up","down","After a strong green candle, price opens higher but closes below the middle of the green body. Sellers pushed back.","Weaker than bearish engulfing. Best at resistance with confirmation."],
+["Bullish Harami","bull",2,[[75,78,35,40],[50,62,46,58]],"down","up","A big red candle followed by a small candle that stays inside its body. Selling pressure is fading.","An early warning, not a signal. Wait for the next candle to close above the harami high."],
+["Bearish Harami","bear",2,[[35,78,32,72],[64,70,52,56]],"up","down","A big green candle followed by a small candle inside its body. Buying pressure is fading.","An early warning. Wait for a candle closing below the harami low."],
+["Harami Cross","neu",2,[[75,78,35,40],[55,66,46,55]],"down",null,"A harami where the second candle is a doji. A stronger sign of indecision than a normal harami.","Treat as a pause. Trade only after the next candle breaks away, with the trend direction."],
+["Tweezer Bottom","bull",2,[[60,64,30,38],[38,66,30,58]],"down","up","Two candles with the same low. Price tested the same level twice and was rejected. Usually red then green.","Stronger at a known support. Stop just below the shared low."],
+["Tweezer Top","bear",2,[[38,75,34,70],[70,75,40,44]],"up","down","Two candles with the same high. Price was rejected at the same level twice. Usually green then red.","Stronger at a known resistance. Stop just above the shared high."],
+["Bullish Kicker","bull",2,[[62,64,40,42],[68,96,66,92]],"down","up","A red candle followed by a green candle that opens above the red candle’s open and keeps rising. Sentiment flipped, often on news.","One of the strongest signals but rare in forex. Common after weekend gaps or news. Stop under the green candle low."],
+["Bearish Kicker","bear",2,[[40,62,38,60],[34,36,4,8]],"up","down","A green candle followed by a red candle that opens below the green candle’s open and keeps falling.","Very strong but rare. Stop above the red candle high."],
+["Inside Bar","neu",2,[[30,90,25,80],[60,70,50,55]],"up",null,"The second candle stays fully inside the high and low of the first (the mother candle). The market is compressing.","Trade the breakout of the mother candle high or low, in the trend direction. Stop at the other end."],
+
+["Morning Star","bull",3,[[80,84,50,55],[44,48,38,42],[48,86,46,80]],"down","up","Big red candle, a small candle that gaps lower, then a big green candle closing above the middle of the first. Sellers run out of strength.","A solid bottom pattern at support. Enter after the third candle closes. Stop below the star low. A doji as the middle is a Morning Doji Star."],
+["Evening Star","bear",3,[[30,70,28,65],[72,78,68,74],[70,72,30,34]],"up","down","Big green candle, a small candle that gaps higher, then a big red candle closing below the middle of the first. Buyers run out of strength.","A solid top pattern at resistance. Enter after the third candle closes. Stop above the star high."],
+["Three White Soldiers","bull",3,[[20,40,18,38],[34,58,32,56],[52,78,50,76]],"down","up","Three strong green candles in a row, each opening inside the last body and closing higher. Steady buying.","Shows a new uptrend starting from a base. After a long rally it may be tired. Do not chase, wait for a pullback."],
+["Three Black Crows","bear",3,[[80,82,60,62],[66,68,44,46],[50,52,26,28]],"up","down","Three strong red candles in a row, each opening inside the last body and closing lower. Steady selling.","Shows a new downtrend starting from a top. After a long fall it may be tired. Wait for a pullback."],
+["Three Inside Up","bull",3,[[75,78,35,40],[48,60,45,58],[58,84,56,80]],"down","up","A bullish harami confirmed by a third green candle that closes above the harami.","Safer than trading the harami alone. Stop below the first candle low."],
+["Three Inside Down","bear",3,[[30,70,28,65],[60,64,46,48],[46,48,12,16]],"up","down","A bearish harami confirmed by a third red candle that closes below the harami.","Safer than trading the harami alone. Stop above the first candle high."],
+["Three Outside Up","bull",3,[[60,64,45,48],[44,70,40,66],[64,85,62,82]],"down","up","A bullish engulfing followed by a third green candle that closes higher. The confirmation is built in.","Enter after the third candle closes or on a small pullback. Stop below the engulfing low."],
+["Three Outside Down","bear",3,[[40,56,36,52],[54,58,26,30],[32,34,8,12]],"up","down","A bearish engulfing followed by a third red candle that closes lower. The confirmation is built in.","Enter after the third candle closes. Stop above the engulfing high."],
+["Bullish Abandoned Baby","bull",3,[[80,84,50,52],[40,44,36,40],[48,85,46,80]],"down","up","Rare and strong: a big red candle, a doji that gaps down (its wicks touch nothing), then a big green candle that gaps up.","Treat like a morning star with extra confidence at support. Stop below the doji low."],
+["Bearish Abandoned Baby","bear",3,[[30,70,28,68],[78,84,76,78],[72,74,34,38]],"up","down","Rare and strong: a big green candle, a doji that gaps up, then a big red candle that gaps down.","Treat like an evening star with extra confidence at resistance. Stop above the doji high."],
+["Rising Three Methods","bull",3,[[20,62,18,60],[55,58,46,48],[50,52,40,42],[46,48,36,38],[40,90,38,86]],"up","up","Continuation: a big green candle, three small red candles that stay inside its range, then another big green candle. A pause in an uptrend.","Shows buyers are still in charge. Enter on the break above the pattern high. Stop below the small candles."],
+["Falling Three Methods","bear",3,[[80,82,38,40],[44,54,42,52],[48,60,46,58],[54,64,52,62],[60,62,10,14]],"down","down","Continuation: a big red candle, three small green candles inside its range, then another big red candle. A pause in a downtrend.","Shows sellers are still in charge. Enter on the break below the pattern low. Stop above the small candles."]
+];
+
+/* chart patterns: name, bias, kind, price points, dashed lines [x1,y1,x2,y2,color], arrows, what, how to use */
+const CHARTS=[
+["Head and Shoulders","bear","Reversal","10,100 30,70 45,85 70,35 95,85 115,70 135,92",[[28,85,150,85,"y"]],[[135,92,175,114,"r"]],"Three peaks after an uptrend. The middle one (head) is highest, the two shoulders are lower. The line joining the two lows is the neckline.","Sell idea when price closes below the neckline. Stop above the right shoulder. Target: the height from head to neckline, projected down from the break."],
+["Inverse Head and Shoulders","bull","Reversal","10,20 30,50 45,35 70,85 95,35 115,50 135,28",[[28,35,150,35,"y"]],[[135,28,175,6,"g"]],"Three troughs after a downtrend. The middle one is lowest. The mirror image of head and shoulders.","Buy idea when price closes above the neckline. Stop under the right shoulder. Target: the head-to-neckline height projected up."],
+["Double Top","bear","Reversal","10,100 40,40 70,80 100,40 130,84",[[30,40,115,40,"r"],[30,80,150,80,"y"]],[[130,84,172,112,"r"]],"Price hits the same resistance twice and fails. Looks like the letter M.","Sell idea when price closes below the middle low (neckline). Stop above the two tops. Target: the pattern height projected down."],
+["Double Bottom","bull","Reversal","10,20 40,80 70,40 100,80 130,36",[[30,80,115,80,"g"],[30,40,150,40,"y"]],[[130,36,172,8,"g"]],"Price hits the same support twice and bounces. Looks like the letter W.","Buy idea when price closes above the middle high (neckline). Stop under the two lows. Target: the pattern height projected up."],
+["Triple Top","bear","Reversal","10,100 35,40 55,75 80,40 100,75 125,40 150,80",[[25,40,135,40,"r"],[35,75,170,75,"y"]],[[150,80,180,112,"r"]],"Three failed attempts at the same resistance. Stronger than a double top because buyers failed three times.","Sell idea after a close below the neckline. Stop above the tops. Target: the pattern height projected down."],
+["Triple Bottom","bull","Reversal","10,20 35,80 55,45 80,80 100,45 125,80 150,40",[[25,80,135,80,"g"],[35,45,170,45,"y"]],[[150,40,180,8,"g"]],"Three bounces from the same support. Sellers failed three times.","Buy idea after a close above the neckline. Stop under the lows. Target: the pattern height projected up."],
+["Rounding Bottom (Saucer)","bull","Reversal","10,30 20,50 35,70 55,84 75,88 95,82 110,66 120,48 130,30 150,22",[[10,30,140,30,"y"]],[[150,22,186,8,"g"]],"A slow, gradual turn from falling to rising, like a bowl. Selling pressure fades slowly.","A patience pattern. Buy idea on a close above the left rim level. Stop under the bowl low."],
+["Rising Wedge","bear","Reversal","10,105 30,66 50,87 70,58 90,69 110,52 135,90",[[20,70,130,48,"b"],[10,105,125,53,"b"]],[[135,90,175,112,"r"]],"Price rises, but the range narrows with both lines pointing up. Buyers are getting weaker. Usually bearish.","Sell idea when price closes below the lower line. Stop above the last high. Target: back to where the wedge started."],
+["Falling Wedge","bull","Reversal","10,15 30,54 50,33 70,62 90,51 110,68 135,30",[[10,15,125,67,"b"],[20,50,130,72,"b"]],[[135,30,175,8,"g"]],"Price falls, but the range narrows with both lines pointing down. Sellers are getting weaker. Usually bullish.","Buy idea when price closes above the upper line. Stop under the last low. Target: back to where the wedge started."],
+["Bull Flag","bull","Continuation","10,105 50,35 62,48 70,42 82,56 90,50 102,64 130,36",[[50,35,108,57,"b"],[62,48,108,66,"b"]],[[130,36,172,10,"g"]],"A sharp rise (the pole), then a small, slightly downward channel (the flag), then a breakout up. A pause before the trend continues.","Buy idea on a close above the flag upper line. Stop under the flag low. Target: the pole height projected from the breakout."],
+["Bear Flag","bear","Continuation","10,15 50,85 62,72 70,78 82,64 90,70 102,56 130,84",[[62,72,108,54,"b"],[50,85,108,63,"b"]],[[130,84,172,110,"r"]],"A sharp fall (the pole), a small slightly upward channel (the flag), then a breakout down.","Sell idea on a close below the flag lower line. Stop above the flag high. Target: the pole height projected down."],
+["Pennant","bull","Continuation","10,105 50,35 65,60 80,42 92,56 102,48 115,50 140,22",[[50,35,115,50,"b"],[65,60,115,52,"b"]],[[140,22,176,6,"g"]],"Like a flag, but the pause forms a small triangle. A bull pennant is shown. A bear pennant is the mirror image.","Same as a flag: trade the breakout in the direction of the pole. Stop on the other side of the pennant."],
+["Ascending Triangle","bull","Continuation","10,105 30,40 50,78 70,40 90,63 110,40 125,50 145,40 160,25",[[25,40,150,40,"r"],[50,78,130,48,"g"]],[[160,25,186,8,"g"]],"Flat resistance on top and rising lows underneath. Buyers keep pushing higher. Often breaks up.","Buy idea on a close above resistance, ideally with a retest. Stop under the last higher low. Target: the triangle height."],
+["Descending Triangle","bear","Continuation","10,15 30,80 50,42 70,80 90,57 110,80 125,70 145,80 160,95",[[25,80,150,80,"g"],[50,42,130,72,"r"]],[[160,95,186,112,"r"]],"Flat support at the bottom and falling highs above. Sellers keep pushing lower. Often breaks down.","Sell idea on a close below support, ideally with a retest. Stop above the last lower high. Target: the triangle height."],
+["Symmetrical Triangle","neu","Either way","10,105 30,25 50,95 70,38 90,85 105,50 120,75 135,62",[[30,25,140,62,"b"],[50,95,140,68,"b"]],[[140,62,180,28,"g"],[140,62,180,98,"r"]],"Highs fall and lows rise, squeezing price. It can break either way, usually in the direction of the earlier trend.","Do not guess the direction. Wait for a close outside the lines. Stop on the other side of the triangle."],
+["Cup and Handle","bull","Continuation","10,30 20,50 35,70 55,84 75,88 95,82 110,66 120,48 130,30 140,42 150,50 160,40",[[10,30,135,30,"y"]],[[160,40,190,10,"g"]],"A rounded U-shaped cup followed by a small dip (the handle), then a breakout. A bullish continuation.","Buy idea on a close above the cup rim. Stop under the handle low. Target: the cup depth projected up."],
+["Rectangle (Range)","neu","Continuation","10,100 30,40 50,80 70,40 90,80 110,40 130,80 150,40 165,34",[[25,40,155,40,"r"],[25,80,135,80,"g"]],[[165,34,192,12,"g"]],"Price bounces between flat support and resistance. A pause that usually breaks in the direction of the earlier trend.","Range trade inside it, or wait for a close outside and a retest. Stop on the opposite side."],
+["Ascending Channel","bull","Continuation","10,108 25,85 40,95 60,70 75,80 95,55 110,65 130,40 145,50 160,27",[[10,91,160,26,"b"],[10,108,160,43,"b"]],[[160,27,186,12,"g"]],"Price rises between two parallel lines. Higher highs and higher lows.","Buy dips near the lower line while the trend holds. A close below the lower line warns of a change."],
+["Descending Channel","bear","Continuation","10,12 25,35 40,25 60,50 75,40 95,65 110,55 130,80 145,70 160,93",[[10,29,160,94,"b"],[10,12,160,77,"b"]],[[160,93,186,112,"r"]],"Price falls between two parallel lines. Lower highs and lower lows.","Sell rallies near the upper line while the trend holds. A close above the upper line warns of a change."],
+["Broadening Wedge (Megaphone)","neu","Either way","10,60 30,52 45,68 70,40 90,82 115,25 135,98",[[10,57,140,16,"b"],[10,57,140,100,"b"]],[],"Highs get higher and lows get lower: the swings expand. A sign of uncertainty and high volatility. Hard to trade.","Beginners should avoid it. If you trade it, use wide stops near the outer lines, or wait for a clear break."]
+];
+const PCOL={r:"var(--red)",g:"var(--accent)",y:"var(--warn)",b:"var(--accent2)"};
+function patInner(p){let s='';p[4].forEach(l=>{s+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="'+PCOL[l[4]]+'" stroke-width="1.8" stroke-dasharray="5 3"/>'});s+='<polyline class="ln" stroke="var(--text)" points="'+p[3]+'"/>';p[5].forEach(a=>{s+=arrow(a[0],a[1],a[2],a[3],PCOL[a[4]])});return s}
+const patSVG=p=>S("200 120",patInner(p));
+
+/* worked trade examples */
+function tradeFig(cs,o){
+ const v=cs.flatMap(c=>[c[1],c[2]]).concat([o.entry,o.stop,o.tp],o.zone||[]),hi=Math.max(...v),lo=Math.min(...v),y=p=>14+(hi-p)/(hi-lo)*190,n=cs.length,st=410/n,bw=st*.5,X=i=>30+st/2+i*st;
+ let s='';
+ if(o.zone) s+='<rect x="20" y="'+y(o.zone[1])+'" width="420" height="'+(y(o.zone[0])-y(o.zone[1]))+'" fill="'+o.zc+'" opacity=".22"/>'+T(24,y(o.zone[1])-4,o.zl,"m");
+ const a=o.pat[0],b=o.pat[o.pat.length-1];
+ s+='<rect x="'+(X(a)-st/2)+'" y="8" width="'+((b-a+1)*st)+'" height="206" rx="6" fill="none" stroke="var(--warn)" stroke-dasharray="4 3"/>';
+ cs.forEach((c,i)=>{const cl=c[3]>=c[0]?"up":"dn",t=y(Math.max(c[0],c[3])),bt=y(Math.min(c[0],c[3]));s+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+y(c[1])+'" y2="'+y(c[2])+'" class="'+cl+'" stroke-width="2"/><rect x="'+(X(i)-bw/2)+'" y="'+t+'" width="'+bw+'" height="'+Math.max(bt-t,2)+'" class="'+cl+'"/>'});
+ [[o.entry,"var(--text)",o.el],[o.stop,"var(--red)",o.sl],[o.tp,"var(--accent)",o.tl]].forEach(l=>{s+='<line x1="20" x2="448" y1="'+y(l[0])+'" y2="'+y(l[0])+'" stroke="'+l[1]+'" stroke-dasharray="6 3"/>'+T(454,y(l[0])+4,l[2],"t")});
+ s+=T((X(a)+X(b))/2,228,o.pl,"t","middle")+T(X(o.cf),228,"Confirm","m","middle");
+ return S("640 236",s)}
+const EX=[
+["Bullish engulfing at support (buy)",[[78,80,68,70],[70,72,58,60],[60,62,48,50],[50,52,38,40],[40,42,28,30],[30,32,22,26],[24,44,18,42],[42,56,40,54],[54,72,52,70],[70,90,68,88]],{zone:[18,30],zc:"var(--accent)",zl:"Support zone",pat:[5,6],cf:7,pl:"Engulfing",entry:44,stop:16,tp:100,el:"Entry: above high",sl:"Stop: below low",tl:"Target: 2R"},"1 Location: price falls into support. 2 Pattern: a small red candle, then a big green candle that covers it. 3 Confirmation: the next candle closes higher. 4 Buy above the engulfing high, stop below its low, target 2 times the risk."],
+["Evening star at resistance (sell)",[[20,28,18,26],[26,36,24,34],[34,44,32,42],[42,52,40,50],[50,70,48,68],[70,76,68,72],[70,72,44,46],[46,48,34,36],[36,38,16,18],[18,20,-4,-2]],{zone:[68,78],zc:"var(--red)",zl:"Resistance zone",pat:[4,5,6],cf:7,pl:"Evening star",entry:43,stop:79,tp:-11,el:"Entry: below low",sl:"Stop: above high",tl:"Target: 1.5R"},"1 Location: price rallies into resistance. 2 Pattern: big green, small star, big red closing below the middle of the first. 3 Confirmation: the next candle keeps falling. 4 Sell below the pattern low, stop above the star high."],
+["Inside bar breakout in an uptrend (buy)",[[30,40,28,38],[38,46,36,44],[44,54,42,52],[52,54,44,46],[46,70,44,68],[64,66,54,56],[56,76,54,74],[74,90,72,88],[88,104,86,102],[102,108,98,106]],{pat:[4,5],cf:6,pl:"Mother + inside bar",entry:71,stop:53,tp:107,el:"Entry: above mother high",sl:"Stop: below inside bar",tl:"Target: 2R"},"1 Trend: higher highs and lows. 2 Pattern: a big candle (mother) followed by a candle fully inside it. 3 Buy when price breaks above the mother high. 4 Stop below the inside bar low."],
+["Hammer at support (buy)",[[70,72,60,62],[62,64,50,52],[52,54,40,42],[42,44,32,34],[34,36,22,24],[22,29,4,28],[28,44,26,42],[42,56,40,54],[54,70,52,68],[68,84,66,82]],{zone:[0,12],zc:"var(--accent)",zl:"Support zone",pat:[5],cf:6,pl:"Hammer",entry:30,stop:3,tp:84,el:"Entry: above hammer",sl:"Stop: below low",tl:"Target: 2R"},"1 Location: a long fall into support. 2 Pattern: a hammer with a long lower wick. 3 Confirmation: a green candle closes above the hammer. 4 Buy above the hammer high, stop below its low."]
+];
+const GAL=names=>fig(S("640 "+(Math.ceil(names.length/3)*150),names.map((nm,i)=>{const p=CHARTS.find(c=>c[0]===nm);return '<svg x="'+(i%3)*213+'" y="'+Math.floor(i/3)*150+'" width="213" height="130" viewBox="0 0 200 120">'+patInner(p)+'</svg>'+T((i%3)*213+106,Math.floor(i/3)*150+144,nm,"t","middle")}).join("")),"Key chart patterns. Dashed lines are the neckline, trendlines or support and resistance. The arrow shows the usual direction after a confirmed break.");
+
+/* Library UI */
+const LIBTABS=[["candles","Candlesticks"],["charts","Chart patterns"],["trades","Trade examples"]];
+let libTab="candles",libBias="all",libK="all",libQ="";
+const BL={bull:"Bullish",bear:"Bearish",neu:"Neutral"};
+function chip(par,txt,on,fn){const b=document.createElement("button");b.type="button";b.textContent=txt;b.className=on?"on":"";b.onclick=fn;par.appendChild(b)}
+function renderLib(){
+ const tabs=$("libTabs"),ctl=$("libCtl");tabs.innerHTML="";ctl.innerHTML="";
+ LIBTABS.forEach(t=>chip(tabs,t[1],libTab===t[0],()=>{libTab=t[0];libBias="all";libK="all";renderLib()}));
+ if(libTab!=="trades"){
+  [["all","All"],["bull","Bullish"],["bear","Bearish"],["neu","Neutral"]].forEach(b=>chip(ctl,b[1],libBias===b[0],()=>{libBias=b[0];renderLib()}));
+  (libTab==="candles"?[["all","Any size"],["1","1 candle"],["2","2 candles"],["3","3+ candles"]]:[["all","All kinds"],["Reversal","Reversal"],["Continuation","Continuation"],["Either way","Either way"]]).forEach(b=>chip(ctl,b[1],libK===b[0],()=>{libK=b[0];renderLib()}));
+ }
+ $("libQ").style.display=libTab==="trades"?"none":"";
+ renderCards();
+}
+function renderCards(){
+ const out=$("libOut"),q=libQ.toLowerCase();let h="",n=0;
+ if(libTab==="candles"){
+  CANDLES.forEach(c=>{if((libBias!=="all"&&c[1]!==libBias)||(libK!=="all"&&String(c[2])!==libK)||(q&&c[0].toLowerCase().indexOf(q)<0))return;n++;
+   h+='<div class="pcard"><div class="pfig">'+mini(c[3],c[4],c[5])+'</div><h3>'+c[0]+'</h3><div class="ptags"><span class="pb '+c[1]+'">'+BL[c[1]]+'</span><span class="pb">'+(c[2]===3?(c[3].length+" candles"):(c[2]===1?"1 candle":"2 candles"))+'</span></div><p>'+c[6]+'</p><p class="ptip"><b>How to use:</b> '+c[7]+'</p></div>'});
+  out.className="libgrid";$("libInfo").textContent=n+" candlestick patterns. Dashed grey line = the trend before it. Arrow = the move it suggests (not guaranteed).";
+ }else if(libTab==="charts"){
+  CHARTS.forEach(p=>{if((libBias!=="all"&&p[1]!==libBias)||(libK!=="all"&&p[2]!==libK)||(q&&p[0].toLowerCase().indexOf(q)<0))return;n++;
+   h+='<div class="pcard"><div class="pfig">'+patSVG(p)+'</div><h3>'+p[0]+'</h3><div class="ptags"><span class="pb '+p[1]+'">'+BL[p[1]]+'</span><span class="pb">'+p[2]+'</span></div><p>'+p[6]+'</p><p class="ptip"><b>How to use:</b> '+p[7]+'</p></div>'});
+  out.className="libgrid";$("libInfo").textContent=n+" chart patterns. Dashed lines = neckline, trendlines or levels. Arrow = usual direction after a confirmed break.";
+ }else{
+  EX.forEach(e=>{n++;h+='<div class="pcard"><h3>'+e[0]+'</h3><div class="pfig">'+tradeFig(e[1],e[2])+'</div><p>'+e[3]+'</p></div>'});
+  out.className="libgrid wide";$("libInfo").textContent="Four worked examples: location, pattern, confirmation, then entry, stop and target. Education only, not signals.";
+ }
+ out.innerHTML=h||'<div class="empty">Nothing matches. Try another filter.</div>';
+}
+$("libQ").addEventListener("input",e=>{libQ=e.target.value.trim();renderCards()});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-tab]");if(a){libTab=a.dataset.tab;libBias="all";libK="all";renderLib()}});
+renderLib();
+const LIB={2:["candles","Open the candlestick library (all patterns with pictures)"],3:["candles","See all 2 and 3 candle patterns with pictures"],5:["charts","Open the chart pattern library"]};
+VIS[3].push(()=>fig(tradeFig(EX[0][1],EX[0][2]),EX[0][3]),()=>fig(tradeFig(EX[1][1],EX[1][2]),EX[1][3]));
+VIS[5].push(()=>GAL(["Head and Shoulders","Double Bottom","Ascending Triangle","Bull Flag","Cup and Handle","Rising Wedge"]));
+VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[30,70,28,65],[72,78,68,74],[70,72,30,34]],[[60,64,45,48],[44,70,40,66],[64,85,62,82]]].map((cs,i)=>'<svg x="'+i*213+'" y="0" width="213" height="140" viewBox="0 0 200 130">'+miniInner(cs,i===1?"up":"down",i===1?"down":"up")+'</svg>'+T(i*213+106,160,["Morning star","Evening star","Three outside up"][i],"t","middle")).join("")),"More ways candles combine. Dashed line = trend before. Arrow = the move the pattern suggests."));
+
 (function(){
   const box=document.getElementById("courseBox"); if(!box) return;
   box.innerHTML=COURSE.map((w,i)=>
     '<details class="wkbox" id="wk'+i+'" style="--wc:'+WCOL[i]+'"'+(i===0?" open":"")+'><summary><span class="n">'+WIC[i]+' MODULE '+(i+1)+'</span>'+w.t+'</summary>'+
-    '<p class="goal"><b>Goal:</b> '+w.g+'</p>'+
+    '<p class="goal"><b>Goal:</b> '+w.g+'</p>'+(LIB[i]?'<p class="noprint"><a class="btn sm" href="#patterns" data-tab="'+LIB[i][0]+'">'+LIB[i][1]+' →</a></p>':'')+
     VIS[i].map(f=>f()).join("")+
     w.l.map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>').join("")+
     '<h4>Practice task</h4><p class="goal">'+w.task+'</p>'+
@@ -882,7 +1057,7 @@ const WIC=["🌱","🌍","🕯️","🔗","📈","🧭","🟦","💧","⚡","�
   window.addEventListener("beforeprint",()=>box.querySelectorAll("details").forEach(d=>d.open=true));
 })();
 
-const pages=["home","downloads","course","guides","contact","disclaimer"];
+const pages=["home","downloads","course","patterns","guides","contact","disclaimer"];
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
   document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
