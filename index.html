@@ -152,7 +152,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="#home">Smart<span>FX</span> Hub</a>
+      <a class="logo" href="#home">Demo<span>To</span>Discipline</a>
       <ul id="menu">
         <li><a href="#home" data-p="home">Home</a></li>
         <li><a href="#downloads" data-p="downloads">Downloads</a></li>
@@ -233,8 +233,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
         <a class="btn" href="#downloads">Free tools</a>
       </p>
       <p class="meta noprint" style="margin-bottom:16px">Education only. Not financial advice. Practise on demo for the whole course.</p>
-      <div class="road noprint" id="road"></div>
-      <div class="prog noprint"><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>Your progress</b><span id="progTxt" class="meta">0 of 0 checklist items</span></div><div class="bar"><i id="progBar"></i></div></div>
+  <div class="prog noprint"><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>Your progress</b><span id="progTxt" class="meta">0 of 0 checklist items</span></div><div class="bar"><i id="progBar"></i></div></div>
       <div id="courseBox"></div>
       <h2 style="margin-top:40px">How to get the most from it</h2>
       <ul class="tips" style="margin-top:14px">
@@ -1027,15 +1026,6 @@ VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[3
     '<h4>Checklist</h4><ul class="chk">'+w.chk.map((c,j)=>'<li><label><input type="checkbox" id="c'+i+'_'+j+'">'+c+'</label></li>').join("")+'</ul>'+
     '<h4>Self-test</h4>'+w.q.map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")+
     '</details>').join("");
-
-  /* roadmap chips */
-  const road=document.getElementById("road");
-  COURSE.forEach((w,i)=>{
-    const b=document.createElement("button"); b.type="button"; b.style.setProperty("--wc",WCOL[i]);
-    b.innerHTML=WIC[i]+' <span><b>M'+(i+1)+'</b> '+w.t+'</span>';
-    b.onclick=()=>{const d=document.getElementById("wk"+i); d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"})};
-    road.appendChild(b);
-  });
 
   /* progress */
   const boxes=[...box.querySelectorAll(".chk input")];
