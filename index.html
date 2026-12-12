@@ -158,8 +158,8 @@ svg .sm{fill:var(--muted);font:9px system-ui,sans-serif}
       <a class="logo" href="#home">Smart<span>FX</span> Hub</a>
       <ul id="menu">
         <li><a href="#home" data-p="home">Home</a></li>
-        <li><a href="#downloads" data-p="downloads">Downloads</a></li>
-        <li><a href="#course" data-p="course">Free Course</a></li>
+        <li><a href="#course" data-p="course">Learn</a></li>
+        <li><a href="#downloads" data-p="downloads">Indicators</a></li>
         <li><a href="#patterns" data-p="patterns">Library</a></li>
         <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
         <li><a href="#contact" data-p="contact">Contact</a></li>
@@ -231,12 +231,8 @@ svg .sm{fill:var(--muted);font:9px system-ui,sans-serif}
     <div class="wrap" style="padding-top:28px">
       <p class="cta noprint" style="justify-content:flex-start;margin-bottom:12px">
         <button class="btn primary" id="coursePrint" type="button">Print / save the course as PDF</button>
-        <button class="btn" id="courseOpen" type="button">Expand all modules</button>
-        <a class="btn" href="#guides">Tips &amp; guides</a>
-        <a class="btn" href="#downloads">Free tools</a>
       </p>
       <p class="meta noprint" style="margin-bottom:16px">Education only. Not financial advice. Practise on demo for the whole course.</p>
-      <div class="road noprint" id="road"></div>
       <div class="prog noprint"><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>Your progress</b><span id="progTxt" class="meta">0 of 0 checklist items</span></div><div class="bar"><i id="progBar"></i></div></div>
       <div id="courseBox"></div>
       <h2 style="margin-top:40px">How to get the most from it</h2>
@@ -304,14 +300,14 @@ svg .sm{fill:var(--muted);font:9px system-ui,sans-serif}
         <details><summary>How long does it take to become consistent?</summary><p>It differs for everyone, but expect many months of practice. Following the course and then forward testing on demo is a solid start.</p></details>
         <details><summary>Are your tools really free?</summary><p>Yes. Everything on this site is free, with no sign-up needed. It is for education only and is not financial advice.</p></details>
       </div>
-      <p class="cta" style="justify-content:flex-start;margin-top:28px"><a class="btn primary" href="#course">Start the free course</a><a class="btn" href="#downloads">Get free tools</a></p>
+      <p class="cta" style="justify-content:flex-start;margin-top:28px"><a class="btn primary" href="#course">Start the free course</a><a class="btn" href="#downloads">Get the indicators</a></p>
     </div>
   </section>
 
   <!-- ============ DOWNLOADS ============ -->
   <section class="pg" id="downloads">
     <div class="wrap">
-      <h2>Downloads</h2>
+      <h2>Indicators</h2>
       <p class="sub">Educational chart tools for studying price action. They are not trade signals or advice. Use a demo account and make your own decisions.</p>
       <div class="filters" id="filters"></div>
       <div class="grid" id="grid"></div>
@@ -389,7 +385,7 @@ svg .sm{fill:var(--muted);font:9px system-ui,sans-serif}
 </main>
 
 <footer>
-  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#patterns">Library</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
+  <div><a href="#home">Home</a><a href="#course">Learn</a><a href="#downloads">Indicators</a><a href="#patterns">Library</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
   <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub · For education only. Not financial advice.</div>
 </footer>
 <div class="modal" id="modal" aria-hidden="true">
@@ -469,6 +465,50 @@ Optional daily EMA and session filters, alerts, and a last 10 trades table.
 
 Educational notice
 This tool is for learning only. It is not a trade signal, advice or recommendation. Backtest results do not guarantee future results. Use a demo account and make your own decisions.`
+  },
+  {
+    name: "Clean Chart: Structure, OB, FVG, Trendlines and EMA",
+    type: "TradingView",
+    version: "1.0",
+    date: "2026-12-12",
+    desc: "One clean chart for study: market structure (BOS and CHoCH), order blocks, fair value gaps, trendlines and three EMAs.",
+    file: "downloads/tradingview/clean-chart-structure.pine.txt",
+    details: `What it does
+Puts the main price action ideas from the course on one clean chart: market structure, order blocks, fair value gaps, trendlines and moving averages. Every part can be switched on or off in the settings, so you can study one idea at a time.
+
+What it draws
+- EMAs: three moving averages (9, 21 and 200 by default). You can change the length and colour of each or hide it.
+- Swing labels: HH, HL, LH and LL on each confirmed swing.
+- BOS and CHoCH: drawn when a candle closes beyond the last swing high or low. A BOS (dashed line) continues the trend. A CHoCH (solid line) is the first break against the trend.
+- Order blocks: after each structure break, a box is drawn on the lowest candle (bullish) or highest candle (bearish) between the swing and the break. It stays on the chart until price closes through it. Default is 3 per side.
+- Fair value gaps: three-candle gaps larger than 0.3 times ATR (you can change this). Default is 4 per side. A gap is removed when price closes through it.
+- Trendlines: lines through consecutive swing lows (support, green) and swing highs (resistance, red), using their own swing length. Default is 5 per side. An option keeps only rising support and falling resistance lines.
+- Alerts: bullish and bearish BOS, bullish and bearish CHoCH.
+
+Main settings
+- Swing Length (5): lower shows more swings, higher is cleaner.
+- Max OBs and Max FVGs per side: lower these if the chart looks busy.
+- Min gap size: raise it to hide small gaps.
+- Trendline Swing Length (10) and Lines per side (5).
+
+How to use
+1. Tap Download, open the file and copy all the code.
+2. Paste it into the Pine Editor and click Add to chart.
+3. Start on H1 or H4, then compare with a lower timeframe.
+4. Turn off what you do not need, for example hide trendlines while you study structure.
+
+Study ideas
+- Find the trend on H4 or Daily, then see how BOS and CHoCH line up with it.
+- Check which order blocks and gaps price reacted to, and which it ignored.
+- Compare the lines with your own hand-drawn zones from the course.
+
+Things to know
+- Swing points are only confirmed after the swing length number of candles, so labels and lines appear a few candles late.
+- The order block rule is simple (the extreme candle in the move), so blocks may differ from the ones you mark by hand.
+- Many lines on low timeframes can clutter the chart. Reduce the counts if needed.
+
+Educational notice
+This tool is for learning only. It is not a trade signal, advice or recommendation. It does not tell you when to buy or sell. Use a demo account and make your own decisions.`
   }
 ];
 
@@ -862,9 +902,9 @@ l:[
 ["Breakout and retest","Mark a clear range or level. Wait for a candle to close outside it, then for price to come back and hold the level. Enter on the hold. Stop on the other side of the level. The retest avoids many false breakouts."],
 ["Range bounce","In a sideways market, buy near support and sell near resistance with stops just outside. Targets are the middle or the other side. Stop when price breaks out and closes outside the range."],
 ["Moving average crossover","A fast average (such as 9 EMA) crossing a slow one (20 EMA) shows momentum shifting. On higher timeframes the 50 crossing the 200 is called a golden cross (up) or death cross (down). It works in trends and gives many false signals in ranges."],
-["Opening range breakout (ORB)","Mark the high and low of the first 15 to 30 minutes of the London or New York session. A close outside the box can show direction for the session. Study breakout, retest and fakeout versions. You can study this on the free ORB tool in Downloads."],
+["Opening range breakout (ORB)","Mark the high and low of the first 15 to 30 minutes of the London or New York session. A close outside the box can show direction for the session. Study breakout, retest and fakeout versions. You can study this on the free ORB tool on the Indicators page."],
 ["Fibonacci pullback","In a trend, wait for price to pull back into the 50% to 61.8% area, ideally with a zone or candle pattern at the same spot. Stop beyond the 78.6% or the swing. Target the previous high or beyond."],
-["CRT: 4H candle range theory","Use a 4H candle’s range as a box. Price sweeps one side of the range, closes back inside, and the study looks at moves toward the other side. Entry is studied on a lower timeframe after a break and retest. You can study this on the free CRT tool in Downloads."],
+["CRT: 4H candle range theory","Use a 4H candle’s range as a box. Price sweeps one side of the range, closes back inside, and the study looks at moves toward the other side. Entry is studied on a lower timeframe after a break and retest. You can study this on the free CRT tool on the Indicators page."],
 ["Liquidity sweep + FVG / order block","The smart-money model from earlier: bias, sweep, structure break, enter at an FVG or order block, target the opposite liquidity. It needs practice and patience, and many setups are poor."],
 ["RSI divergence reversal","Price makes a new low while RSI makes a higher low (bullish divergence), at a strong zone, followed by a confirmation candle. A warning sign only, never a signal alone."],
 ["How to choose","Pick one that fits your time, not the most exciting one. Write it as a one-page rulebook, test 50+ trades on demo, and only then consider adding another. No strategy wins every time, and any strategy can lose money."]
@@ -901,7 +941,7 @@ const STRATS=[
 
 ["SMC Liquidity Sweep + CHoCH + FVG / OB","Advanced","smc","Session opens (London and New York), with strict demo testing and confirmation rules.","Wait for price to sweep obvious equal highs or lows, or a previous day high or low. Confirm a lower-timeframe Change of Character (CHoCH), then study entries on a pullback into a Fair Value Gap (FVG) or Order Block.","On the pullback into the FVG or order block after the CHoCH.","Beyond the sweep extreme.","The opposite liquidity pool.","Trading a sweep without a CHoCH, or marking tiny FVGs.",{L:[[25,42,95,42,"y"],[48,66,125,66,"r"]],p:"10,100 30,42 48,66 70,42 82,30 98,72 112,58",R:[[104,56,18,10,"y"]],D:[[82,30,"r"]],T:[[84,24,"sweep"],[100,84,"CHoCH"]],e:[113,58,28,108]}],
 ["SMC Full Framework","Advanced","smc","H4/Daily bias with M15 to H1 entries.","Combine market structure (BOS and CHoCH), liquidity pools, order blocks, fair value gaps and session timing into one map. Trade only when higher-timeframe bias, a liquidity event and an entry zone all agree.","In the order block or FVG that caused a structure break, in the direction of the higher-timeframe bias.","Beyond the zone or the sweep, with an ATR buffer.","The next liquidity pool, at least 2R.","Marking everything, ignoring the higher-timeframe bias, entering without confirmation, or skipping proper position sizing.",{L:[[20,14,180,14,"y"],[70,50,125,50,"m"]],R:[[92,70,36,12,"g"]],p:"10,108 30,80 44,92 70,50 88,62 104,44 118,76 150,34",T:[[24,10,"liquidity target"],[40,44,"BOS"],[94,98,"OB + FVG"]],e:[119,76,90,16]}],
-["CRT (Candle Range Theory)","Advanced","crt","4H candle ranges with H1 or M30 entries. Same idea as the CRT tool in Downloads.","Use the high to low range of a reference candle (often the 4H). Watch price sweep one side, close back inside the range, then study movement toward the other side or a lower-timeframe structure shift.","After a lower-timeframe break and retest (H1 or M30) back inside the range.","Beyond the sweep extreme plus a small ATR buffer.","The other side of the range (the 50% level as a first target).","Treating every poke as a sweep. If candles keep closing outside, it is a breakout, not a sweep.",{R:[[20,30,60,60,"b"]],L:[[80,30,150,30,"g"]],p:"10,60 25,48 45,70 60,62 66,100 82,86 100,66 125,40",D:[[66,100,"r"]],T:[[22,26,"4H range"],[44,112,"sweep"]],e:[100,66,106,30]}],
+["CRT (Candle Range Theory)","Advanced","crt","4H candle ranges with H1 or M30 entries. Same idea as the CRT tool on the Indicators page.","Use the high to low range of a reference candle (often the 4H). Watch price sweep one side, close back inside the range, then study movement toward the other side or a lower-timeframe structure shift.","After a lower-timeframe break and retest (H1 or M30) back inside the range.","Beyond the sweep extreme plus a small ATR buffer.","The other side of the range (the 50% level as a first target).","Treating every poke as a sweep. If candles keep closing outside, it is a breakout, not a sweep.",{R:[[20,30,60,60,"b"]],L:[[80,30,150,30,"g"]],p:"10,60 25,48 45,70 60,62 66,100 82,86 100,66 125,40",D:[[66,100,"r"]],T:[[22,26,"4H range"],[44,112,"sweep"]],e:[100,66,106,30]}],
 ["Volume Profile (Session, Fixed, Anchored)","Advanced","vp","Value areas and low-volume gaps, intraday or swing.","Use session, fixed range or anchored volume profiles to find high-volume nodes (acceptance), low-volume nodes (fast-move areas) and the Point of Control (POC), then study reactions with trend context.","On a rejection or retest at the POC, a value area edge or a low-volume node, with a trigger candle.","Beyond the node or value area edge.","The next high-volume node or value area edge.","Using volume profile as a stand-alone signal. Remember forex volume is usually tick volume only.",{R:[[10,20,18,9,"b"],[10,30,30,9,"b"],[10,40,52,9,"b"],[10,50,84,9,"y"],[10,60,58,9,"b"],[10,70,34,9,"b"],[10,80,20,9,"b"]],L:[[10,55,190,55,"y"]],p:"100,95 112,72 126,58 140,56 158,30 178,22",T:[[12,104,"volume by price"],[100,108,"POC line"]]}],
 ["Order Flow and Absorption","Advanced","of","Futures order-flow tools (footprint, DOM), or as chart context in forex.","Study aggressive market orders versus passive limit orders. When heavy aggressive buying or selling fails to move price (absorption), trapped traders may fuel a reversal.","After absorption at a key level and a candle closing against the aggressors.","Beyond the absorbed level.","The next zone, or where trapped traders’ stops sit.","Expecting true order flow data in spot forex, or treating it as a guaranteed signal.",{L:[[90,44,150,44,"r"]],p:"10,100 40,82 70,64 98,50 118,47 128,50 140,72",A:[[50,108,86,60,"g"]],T:[[94,38,"passive sellers"],[14,116,"aggressive buyers absorbed"]],e:[141,72,40,108]}]
 ];
@@ -932,7 +972,7 @@ task:"Pick ONE indicator strategy. Add only its tools to a clean chart. Find 10 
 chk:["I know which job each indicator does","I use 3 tools or fewer","I check the higher-timeframe trend first","I know which markets each strategy suits"],
 q:[["Do indicators predict the future?","No. They lag price and are best used to confirm."],["When does a moving average cross fail most?","In flat, ranging markets."],["What does a Bollinger squeeze show?","Low volatility that often comes before a bigger move."]]},
 sess:{t:"Session, Fibonacci and zone strategies",g:"Combine time of day, Fibonacci and supply and demand zones into four intermediate strategies.",
-l:[["Why time matters","Most forex moves start at the London and New York opens. The Asian session is usually quieter. These strategies use that rhythm: box a quiet period, then study how price leaves it. Check your broker’s server time before marking boxes. The free ORB tool in Downloads helps you study the opening range."]].concat(SL("sess")),
+l:[["Why time matters","Most forex moves start at the London and New York opens. The Asian session is usually quieter. These strategies use that rhythm: box a quiet period, then study how price leaves it. Check your broker’s server time before marking boxes. The free ORB tool on the Indicators page helps you study the opening range."]].concat(SL("sess")),
 task:"Mark the Asian range and the London open on a 15M chart for 10 days. Note how price left the box each day (breakout, sweep and return, or no move).",
 chk:["I know the session times in my time zone","I can mark an opening range box","I can draw a Fibonacci from a clear swing","I can tell a fresh zone from a tested one"],
 q:[["What is the Asian box?","The high and low of the quiet overnight session."],["Which Fibonacci zone is most watched?","50% to 61.8%."],["Why prefer a fresh zone?","Each touch uses up the waiting orders."]]},
@@ -948,7 +988,7 @@ crt:{t:"CRT: Candle Range Theory",g:"Use the range of one reference candle to st
 l:[["The idea in simple words","Pick a reference candle, usually the 4H. Its high and low make a <b>range box</b>. CRT studies what happens when price pokes outside that box (a sweep), closes back inside, and then moves toward the other side."],
 ["Sweep versus true breakout","If price pokes out and the candle <b>closes back inside</b>, it may be a sweep. If candles keep <b>closing outside</b> and hold, it is a real breakout, and the CRT idea has failed. The close decides."],
 ["Lower-timeframe confirmation","After the return inside the range, drop to H1 or M30. Wait for a break of structure and a retest in the new direction. Enter there. Put the stop beyond the sweep extreme (add a small ATR buffer) and aim for the other side of the range, with the 50% level as a first target."],
-["Why it fails","Strong trend days, news, and weekly moves can carry price straight through the range. Do not trade it when the Daily trend is strongly the other way. Use the free CRT tool in Downloads to study many examples on your chart."]].concat(SL("crt")),
+["Why it fails","Strong trend days, news, and weekly moves can carry price straight through the range. Do not trade it when the Daily trend is strongly the other way. Use the free CRT tool on the Indicators page to study many examples on your chart."]].concat(SL("crt")),
 task:"On a gold or EUR/USD chart, mark 4H ranges for 10 days. For each, note: was there a sweep, did it close back inside, did it reach the other side or the 50% level?",
 chk:["I can mark the 4H range","I can tell a sweep from a breakout","I wait for a lower-timeframe confirmation","I know why CRT setups fail"],
 q:[["What makes a sweep different from a breakout?","The candle closes back inside the range."],["Which timeframes does CRT often use?","4H for the range, H1 or M30 for the entry."],["What is a first target?","The 50% level of the range."]]},
@@ -1138,15 +1178,6 @@ VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[3
     '<h4>Self-test</h4>'+w.q.map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")+
     '</details>').join("");
 
-  /* roadmap chips */
-  const road=document.getElementById("road");
-  COURSE.forEach((w,i)=>{
-    const b=document.createElement("button"); b.type="button"; b.style.setProperty("--wc",WCOL[i]);
-    b.innerHTML=WIC[i]+' <span><b>M'+(i+1)+'</b> '+w.t+'</span>';
-    b.onclick=()=>{const d=document.getElementById("wk"+i); d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"})};
-    road.appendChild(b);
-  });
-
   /* progress */
   const boxes=[...box.querySelectorAll(".chk input")];
   let saved=[]; try{saved=JSON.parse(localStorage.getItem("fxChecks")||"[]")}catch(_){}
@@ -1159,10 +1190,6 @@ VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[3
   };
   boxes.forEach(c=>c.addEventListener("change",upd)); upd();
 
-  document.getElementById("courseOpen").onclick=function(){
-    const all=[...box.querySelectorAll(":scope > details")], open=all.some(d=>!d.open);
-    all.forEach(d=>d.open=open); this.textContent=open?"Collapse all modules":"Expand all modules";
-  };
   document.getElementById("coursePrint").onclick=()=>window.print();
   window.addEventListener("beforeprint",()=>box.querySelectorAll("details").forEach(d=>d.open=true));
 })();
@@ -1171,7 +1198,8 @@ const pages=["home","downloads","course","patterns","guides","contact","disclaim
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
   document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
-  document.title = (h==="home"?"":h.charAt(0).toUpperCase()+h.slice(1)+" | ")+"SmartFX Trading Hub";
+  const TT={course:"Learn",downloads:"Indicators",patterns:"Library",guides:"Tips & Guides",contact:"Contact",disclaimer:"Disclaimer"};
+  document.title = (h==="home"?"":TT[h]+" | ")+"SmartFX Trading Hub";
   window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);
