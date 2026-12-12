@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DemoToDiscipline Trading Hub | Free Forex Education, Course and Learning Tools</title>
-<meta name="description" content="Free Forex education by DemoToDiscipline Trading Hub: a step-by-step trading course, tips and guides, and educational chart tools. For learning only. Not financial advice.">
+<title>SmartFX Trading Hub | Free Forex Education, Course and Learning Tools</title>
+<meta name="description" content="Free Forex education by SmartFX Trading Hub: a step-by-step trading course, tips and guides, and educational chart tools. For learning only. Not financial advice.">
 <style>
 :root{--bg:#0b0f17;--card:#131a26;--line:#222c3d;--text:#e8edf5;--muted:#8d9ab0;--accent:#19d3a2;--accent2:#3b82f6;--warn:#f5b84b;--red:#f0506e}
 *{box-sizing:border-box}
@@ -105,6 +105,10 @@ details p{color:var(--muted);margin:10px 0 0;font-size:.93rem}
 .chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .chk li{font-size:.93rem;color:#cfd8e6}
 .chk input{margin-right:8px;accent-color:var(--accent)}
+.road{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.road button{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--wc);border-radius:10px;padding:8px 12px;color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
+.road button:hover{border-color:var(--wc)}
+.road b{color:var(--wc)}
 .prog{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:20px}
 .prog .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
 .prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s}
@@ -132,6 +136,9 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 .pb{font-size:.72rem;padding:2px 9px;border-radius:99px;background:rgba(141,154,176,.15);color:var(--muted)}
 .pb.bull{background:rgba(25,211,162,.15);color:var(--accent)}
 .pb.bear{background:rgba(240,80,110,.15);color:var(--red)}
+svg .sm{fill:var(--muted);font:9px system-ui,sans-serif}
+.pb.mid{background:rgba(245,184,75,.15);color:var(--warn)}
+.wkbox details p svg{display:block;width:100%;max-width:340px;margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:10px}
 @media print{
  body *{visibility:hidden}
  #course,#course *{visibility:visible}
@@ -148,12 +155,12 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 <header>
   <div class="wrap">
     <nav>
-      <a class="logo" href="#home">Demo<span>To</span>Discipline</a>
+      <a class="logo" href="#home">Smart<span>FX</span> Hub</a>
       <ul id="menu">
         <li><a href="#home" data-p="home">Home</a></li>
         <li><a href="#downloads" data-p="downloads">Downloads</a></li>
         <li><a href="#course" data-p="course">Free Course</a></li>
-        <li><a href="#patterns" data-p="patterns">Pattern Library</a></li>
+        <li><a href="#patterns" data-p="patterns">Library</a></li>
         <li><a href="#guides" data-p="guides">Tips &amp; Guides</a></li>
         <li><a href="#contact" data-p="contact">Contact</a></li>
       </ul>
@@ -173,7 +180,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
       <p>From your first candle to your own trading plan. A free step-by-step course, simple guides and educational chart tools. For learning only, never financial advice.</p>
       <div class="cta">
         <a class="btn primary" href="#course">Start the free course</a>
-        <a class="btn" href="#patterns">Pattern library</a>
+        <a class="btn" href="#patterns">Pattern &amp; strategy library</a>
       </div>
     </div>
   </div>
@@ -217,8 +224,8 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
   <!-- ============ COURSE ============ -->
   <section class="pg" id="course" style="padding-top:0">
     <div class="pagehead"><div class="wrap">
-      <span class="badge">Free · 16 modules · No pressure, go at your pace</span>
-      <h1>DemoToDiscipline Forex Course: Zero to Pro</h1>
+      <span class="badge">Free · 22 modules · No pressure, go at your pace</span>
+      <h1>SmartFX Forex Course: Zero to Pro</h1>
       <p>One module a week, or slower. Learn, practise on demo, build your own plan.</p>
     </div></div>
     <div class="wrap" style="padding-top:28px">
@@ -229,6 +236,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
         <a class="btn" href="#downloads">Free tools</a>
       </p>
       <p class="meta noprint" style="margin-bottom:16px">Education only. Not financial advice. Practise on demo for the whole course.</p>
+      <div class="road noprint" id="road"></div>
       <div class="prog noprint"><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>Your progress</b><span id="progTxt" class="meta">0 of 0 checklist items</span></div><div class="bar"><i id="progBar"></i></div></div>
       <div id="courseBox"></div>
       <h2 style="margin-top:40px">How to get the most from it</h2>
@@ -320,8 +328,8 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
   <section class="pg" id="patterns" style="padding-top:0">
     <div class="pagehead"><div class="wrap">
       <span class="badge">Visual library</span>
-      <h1>Pattern Library</h1>
-      <p>Common candlestick and chart patterns, drawn and explained simply. Education only.</p>
+      <h1>Pattern &amp; Strategy Library</h1>
+      <p>Candlestick patterns, chart patterns, 24 strategies and worked trades, drawn and explained simply. Education only.</p>
     </div></div>
     <div class="wrap" style="padding-top:28px">
       <div class="libtabs" id="libTabs"></div>
@@ -342,7 +350,7 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
     </div></div>
     <div class="wrap" style="padding-top:28px;max-width:760px">
       <ul class="tips">
-        <li><b>Education only.</b> All courses, guides, tips and tools on DemoToDiscipline Trading Hub are for educational and learning purposes only.</li>
+        <li><b>Education only.</b> All courses, guides, tips and tools on SmartFX Trading Hub are for educational and learning purposes only.</li>
         <li><b>No financial advice.</b> Nothing here is financial, investment, legal or tax advice, and nothing is a recommendation to buy or sell any product.</li>
         <li><b>No trade signals.</b> I do not provide trade signals or tell anyone what to trade. Examples and chart tools show how ideas work and are not instructions.</li>
         <li><b>No promotion.</b> I do not promote, endorse or earn money from any broker, platform, company or service, and I am not affiliated with any of them.</li>
@@ -381,8 +389,8 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 </main>
 
 <footer>
-  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#patterns">Pattern Library</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
-  <div style="margin-top:10px">© <span id="yr"></span> DemoToDiscipline Trading Hub · For education only. Not financial advice.</div>
+  <div><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#course">Free Course</a><a href="#patterns">Library</a><a href="#guides">Tips &amp; Guides</a><a href="#contact">Contact</a><a href="#disclaimer">Disclaimer</a></div>
+  <div style="margin-top:10px">© <span id="yr"></span> SmartFX Trading Hub · For education only. Not financial advice.</div>
 </footer>
 <div class="modal" id="modal" aria-hidden="true">
   <div class="mbox" role="dialog" aria-modal="true">
@@ -396,8 +404,8 @@ svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
 <script>
 const LINKS = {
   tiktok:   "https://www.tiktok.com/@itsyourstory4",
-  telegram: "https://t.me/DemoToDiscipline177",
-  whatsapp: "https://wa.me/DemoToDiscipline1720"
+  telegram: "https://t.me/Smartfx177",
+  whatsapp: "https://wa.me/smartfx1720"
 };
 
 const TOOLS = [
@@ -741,10 +749,6 @@ NEWV.sd=[()=>fig(S("640 220",'<rect x="100" y="144" width="500" height="18" fill
 ()=>fig(S("640 110",box(20,15,140,34,"Rally-Base-Rally","var(--accent)")+box(180,15,140,34,"Drop-Base-Rally","var(--accent)")+box(340,15,140,34,"Rally-Base-Drop","var(--red)")+box(500,15,120,34,"Drop-Base-Drop","var(--red)")+T(90,72,"Demand (continue)","m","middle")+T(250,72,"Demand (reversal)","m","middle")+T(410,72,"Supply (reversal)","m","middle")+T(560,72,"Supply (continue)","m","middle")),"The four zone shapes. Green boxes are demand, red are supply.")];
 NEWV.liq=[()=>fig(S("640 200",'<line x1="60" y1="80" x2="320" y2="80" stroke="var(--warn)" stroke-dasharray="5 4"/>'+P(0,"30,150 80,80 120,120 170,81 215,125 255,56 300,150","var(--text)")+'<circle cx="255" cy="56" r="6" class="dn"/>'+T(325,76,"Equal highs: stop orders sit above","t")+T(262,48,"Sweep (wick takes the stops)","t")+T(310,152,"Price then reverses sharply","t")+T(30,190,"Big players need orders to trade against. Resting stops give them that.","m")),"A liquidity sweep: price pokes above equal highs, triggers the stops, then falls back."),
 ()=>fig(S("640 200",'<rect x="84" y="122" width="300" height="28" fill="var(--accent)" opacity=".18" stroke="var(--accent)" stroke-dasharray="4 3"/>'+candle(100,120,125,148,152,"dn")+candle(140,60,70,130,135,"up")+candle(175,30,38,90,96,"up")+candle(210,52,60,80,88,"dn")+candle(245,62,70,98,106,"dn")+candle(280,100,112,140,146,"dn")+candle(315,70,76,138,144,"up")+candle(350,30,40,100,108,"up")+T(84,116,"Bullish order block","t")+T(400,60,"1 Last down candle","m")+T(400,80,"2 Strong up move breaks structure","m")+T(400,100,"3 Price returns to the block","m")+T(400,120,"4 Bounce","m")),"Order block: the last opposite candle before a strong move that breaks structure.")];
-NEWV.liq.push(
-()=>fig(S("640 240",'<rect x="50" y="140" width="230" height="28" fill="var(--accent)" opacity=".22" stroke="var(--accent)" stroke-dasharray="4 3"/><rect x="280" y="140" width="320" height="28" fill="var(--red)" opacity=".22" stroke="var(--red)" stroke-dasharray="4 3"/>'+P(0,"30,110 60,158 130,55 200,95 250,148 290,198 360,176 400,152 440,172 580,212","var(--text)")+T(100,158,"Order block (support)","m")+T(470,158,"Breaker block (resistance)","m")+T(60,188,"1 Bullish OB","t")+T(135,48,"2 Rally breaks structure","t")+T(20,222,"3 Price closes below the block: it failed","t")+T(330,128,"4 Retest from below","t")+T(470,120,"5 Rejection, then down","t")),"A bullish order block (green) fails when price closes below it. The same zone (red) now becomes a bearish breaker block and acts as resistance on the retest."),
-()=>fig(S("640 90",arrowDefs+box(8,25,144,40,"1 Order block")+arr(154,166,45)+box(168,25,144,40,"2 Closes through")+arr(314,326,45)+box(328,25,144,40,"3 Retest the zone")+arr(474,486,45)+box(488,25,144,40,"4 Reject + entry","var(--accent)")),"The breaker sequence: the block fails, the zone flips, price returns, then you wait for a rejection candle before entering.")
-);
 NEWV.fvg=[()=>fig(S("640 215",'<rect x="140" y="70" width="290" height="40" fill="var(--warn)" opacity=".2" stroke="var(--warn)" stroke-dasharray="4 3"/>'+candle(150,110,118,152,160,"up")+candle(200,36,46,112,120,"up")+candle(250,30,36,64,70,"up")+P(0,"262,52 300,80 340,98 380,70 430,35","var(--text)")+T(140,64,"Candle 3 low","m")+T(140,126,"Candle 1 high","m")+T(300,134,"Gap (FVG): wicks of 1 and 3 do not overlap","t")+T(300,156,"Price returns, fills part of it, then continues","m")+T(30,200,"Bullish FVG shown. Candle 2 is a big, fast candle.","m")),"Fair value gap: a fast 3-candle move leaves an area price skipped over. Price often comes back to it."),
 ()=>fig(S("640 95",arrowDefs+["Bias","Sweep","CHoCH","FVG / OB","Entry","Target"].map((s,i)=>box(8+i*104,25,88,40,(i+1)+" "+s)+(i<5?arr(97+i*104,111+i*104,45):"")).join("")),"The full sequence that many traders use. Practise each step alone first.")];
 NEWV.fund=[()=>fig(S("640 160",arrowDefs+[["Rates rise","More demand","Currency tends up"],["Inflation high","Rate hike likely","Currency up, gold down"],["Fear in markets","Safe havens bought","USD, JPY, CHF, gold up"]].map((r,i)=>box(10,12+i*48,180,36,r[0])+arr(192,228,30+i*48)+box(230,12+i*48,180,36,r[1])+arr(412,448,30+i*48)+box(450,12+i*48,180,36,r[2],"var(--accent)")).join("")),"Cause and effect chains. These are tendencies, not rules: markets can react the opposite way.")];
@@ -810,25 +814,19 @@ task:"On the H4 chart of EUR/USD or gold, mark 2 fresh demand and 2 fresh supply
 chk:["I can tell support/resistance from supply/demand","I draw thin zones from the base","I check if a zone is fresh and strong","I wait for a reaction before entering"],
 q:[["What does a demand zone show?","Where buyers pushed price up fast, so price may react there on return."],["Why prefer fresh zones?","Each touch uses up the waiting orders, so tested zones are weaker."],["Where does the stop go?","Just beyond the far side of the zone."]]},
 
-liq:{t:"Liquidity, sweeps, order blocks and breaker blocks",g:"Understand where the big money hunts, how order blocks work, and how a failed order block becomes a breaker block you can trade.",
+liq:{t:"Liquidity, sweeps and order blocks",g:"Understand where the big money hunts, why price spikes through levels, and how order blocks work.",
 l:[
 ["What is liquidity?","Liquidity is where lots of orders are waiting. Retail traders put stop losses in predictable places: just above recent highs and just below recent lows. Large players need many orders to fill their big trades, so these pools attract price. Liquidity sits above <b>equal highs</b>, below <b>equal lows</b>, at previous day/week highs and lows, and at round numbers."],
 ["Buy-side and sell-side liquidity","<b>Buy-side liquidity</b> is above highs (stops of sellers and breakout buy orders). <b>Sell-side liquidity</b> is below lows. Price often goes to one side to collect orders, then turns toward the other."],
 ["Liquidity sweep (stop hunt)","A <b>sweep</b> is when price wicks through an obvious level, takes the stops, then closes back inside and reverses. It looks like a breakout that fails. A sweep alone is not a signal: you need confirmation (a structure break after it)."],
 ["Order block (OB)","A <b>bullish order block</b> is the last down candle before a strong up move that breaks structure. A <b>bearish OB</b> is the last up candle before a strong down move. The idea: big players were still buying/selling there, so price often returns to the block. It is a zone, just like supply and demand, with a stricter rule: the move must break structure."],
 ["A valid order block","Check: 1) it came with a strong, fast move (displacement), 2) the move broke structure, 3) it left an imbalance (FVG, next module), 4) it is fresh, 5) it fits the higher timeframe trend. Skip blocks that fail these."],
-["How to trade an order block","<b>Bullish OB (buy idea):</b> 1) Daily/H4 trend is up. 2) Mark the last down candle before the strong up move that broke structure. Draw the box from its high to its low. 3) Wait for price to pull back into the box. 4) Wait for a trigger on a lower timeframe (a rejection wick, an engulfing candle or a small structure break up). 5) Enter after the trigger candle closes. 6) Stop just below the box low. 7) Target the next high or liquidity, at least 2R. <b>Bearish OB (sell idea):</b> reverse everything. If price closes through the whole box instead of reacting, the block has failed. Do not hold on and hope: step aside, because it may now be a breaker block."],
-["Breaker block: when an order block fails","A <b>breaker block</b> is an order block that failed. Price comes back, <b>closes through</b> the block, and the zone changes its job. A broken <b>bullish</b> OB (old support) becomes a <b>bearish breaker</b> that can act as resistance. A broken <b>bearish</b> OB (old resistance) becomes a <b>bullish breaker</b> that can act as support. It is the same idea as support turning into resistance, but drawn from a specific candle zone."],
-["How a breaker block forms","1) A valid order block exists. 2) Price returns and a candle <b>body closes beyond</b> the far side of the block (a wick alone is not enough). 3) Price then breaks structure in the new direction (a CHoCH), often after a liquidity sweep. 4) Mark the old order block box as the breaker block and extend it to the right. 5) Wait for price to come back to it. The strongest breakers form after a sweep of liquidity and a clear structure break."],
-["How to trade a breaker block","<b>Bearish breaker (sell idea):</b> 1) A bullish OB fails and price closes below it, then breaks structure down. 2) Mark the old OB box as the breaker. 3) Wait for price to rally back up into the box from below. 4) Wait for a rejection trigger (a pin bar, a bearish engulfing or a small lower-timeframe structure break down). 5) Enter after the trigger candle closes. 6) Stop just above the top of the breaker box. 7) Target the next low or sell-side liquidity, at least 2R. <b>Bullish breaker (buy idea):</b> the mirror image. A bearish OB fails, price closes above it and breaks structure up, then you wait for a pullback down into the box and a bullish trigger. Stop just below the box."],
-["Order block vs breaker block","<b>Order block:</b> price is expected to <b>react</b> to it and continue the move that created it. <b>Breaker block:</b> the order block was <b>broken</b>, so price is expected to react to it from the <b>other side</b> and move the new way. If an order block holds, it is an OB trade. If it fails, watch for the breaker trade. Never trade both ideas on the same zone at the same time."],
-["When to skip a breaker","Skip it if: the break was only a wick, there was no structure break after it, the zone is huge (a huge box means a huge stop), price already retested it once (it is weaker), it goes against the Daily/H4 trend, or the retest comes after a very long time. Fewer, cleaner setups beat many marginal ones."],
-["The sweep + order block plan","1) Mark the bias on H4/Daily. 2) Mark liquidity (equal highs/lows, previous day high/low). 3) Wait for a sweep of one side. 4) Wait for a CHoCH/BOS on a lower timeframe. 5) Mark the order block that caused it. 6) Enter on the return to the block, stop beyond the sweep, target the opposite liquidity. If the block fails, look for the breaker instead."],
+["The sweep + order block plan","1) Mark the bias on H4/Daily. 2) Mark liquidity (equal highs/lows, previous day high/low). 3) Wait for a sweep of one side. 4) Wait for a CHoCH/BOS on a lower timeframe. 5) Mark the order block that caused it. 6) Enter on the return to the block, stop beyond the sweep, target the opposite liquidity."],
 ["An honest warning","These ideas come from smart-money and ICT-style teaching. They are interpretations of price, not proven facts, and they fail often. Many traders over-mark everything. Treat them as a way to organise your chart and test them on demo."]
 ],
-task:"On a 15M or H1 chart of gold or EUR/USD, mark equal highs/lows and the previous day high and low. Find 5 sweeps. Then find 3 order blocks that held and 3 that failed. For each failed one, mark the breaker block and note whether price reacted when it returned.",
-chk:["I know where liquidity sits","I can spot a sweep vs a real breakout","I know the rules of a valid order block","I can trade an order block with entry, stop and target","I can explain how an order block becomes a breaker block","I know a breaker needs a body close and a structure break","I know a sweep needs confirmation"],
-q:[["Where does buy-side liquidity sit?","Above highs, such as equal highs and previous highs."],["What is a bullish order block?","The last down candle before a strong up move that breaks structure."],["Is a sweep an entry signal by itself?","No. Wait for a structure break after it."],["What is a breaker block?","An order block that failed. Price closed through it, so the zone flips and can act as new support or resistance."],["A bullish order block fails and price closes below it. What does it become?","A bearish breaker block, which can act as resistance when price returns from below."],["Where does the stop go on a bearish breaker trade?","Just above the top of the breaker box."]]},
+task:"On a 15M or H1 chart of gold or EUR/USD, mark equal highs/lows and the previous day high and low. Find 5 sweeps. For each, did price reverse, and was there a structure break afterwards?",
+chk:["I know where liquidity sits","I can spot a sweep vs a real breakout","I know the rules of a valid order block","I know a sweep needs confirmation"],
+q:[["Where does buy-side liquidity sit?","Above highs, such as equal highs and previous highs."],["What is a bullish order block?","The last down candle before a strong up move that breaks structure."],["Is a sweep an entry signal by itself?","No. Wait for a structure break after it."]]},
 
 fvg:{t:"Fair value gaps and putting it all together",g:"Learn imbalances (FVG), then combine bias, liquidity, structure and zones into one clear routine.",
 l:[
@@ -875,11 +873,114 @@ task:"Pick ONE strategy from this list. Write its rules on one page (market, tim
 chk:["I understand at least 3 strategies","I chose one to study first","I wrote its rules on one page","I know no strategy is guaranteed"],
 q:[["Which strategy suits a clear trend?","Trend pullback."],["Why wait for the retest on a breakout?","It helps avoid false breakouts."],["How many strategies should a beginner master first?","One."]]}
 };
+/* ===== Strategies (24) and new modules ===== */
+const GRP={pa:"Price action",ind:"Indicators",sess:"Session and zones",smc:"SMC",crt:"CRT",vp:"Volume profile",of:"Order flow"};
+/* name, level, group, best used, idea, entry, stop, target, avoid, diagram */
+const STRATS=[
+["Trend Pullback","Beginner","pa","Trending markets.","Identify an established trend on H4/Daily (higher highs and higher lows), wait for a pullback into a prior swing level, and enter on a rejection candle in the trend direction.","On a rejection candle (pin bar or engulfing) at the pullback level, in the trend direction.","Beyond the pullback swing.","Previous swing high or low, at least 2R.","Entering against the H4/Daily trend, or before the candle closes.",{p:"10,108 35,78 48,92 80,52 100,76 130,30",L:[[35,78,120,78,"b"]],e:[102,74,90,32]}],
+["Support and Resistance Bounce","Beginner","pa","Clear sideways ranges or major higher-timeframe levels.","Mark major horizontal zones where price repeatedly stalled, wait for price to return, and enter only after a clear confirmation candle.","After a clear confirmation candle at the zone.","Just beyond the zone.","The opposite side of the range, or the middle.","Trading a level that has been hit many times or has just broken.",{p:"10,70 25,100 45,42 62,98 80,42 98,100 118,44 135,98",L:[[10,42,150,42,"r"],[10,100,150,100,"g"]],e:[135,98,108,44]}],
+["Breakout and Retest","Beginner","pa","Avoiding false breakouts after tight consolidations.","Wait for a candle to close cleanly outside a range or key level, then enter when price pulls back and holds that broken level as new support or resistance.","When price pulls back to the broken level and holds.","On the other side of the level.","The next zone, or the range height projected.","Entering on the first breakout candle without waiting for the retest.",{p:"10,90 30,60 50,92 70,58 90,90 105,55 124,38 142,58 160,44",L:[[10,57,150,57,"r"]],e:[143,58,72,22]}],
+["Pin Bar Rejection at Key Levels","Beginner","pa","H1, H4 and Daily swing turning points.","Spot a candle with a long wick rejecting a major support, resistance or trendline zone, then enter on confirmation in the opposite direction of the wick.","When the next candle closes beyond the pin bar body, away from the wick.","Beyond the tip of the wick.","The next zone, 2R or more.","Pin bars in the middle of nowhere, away from a key level.",{L:[[10,100,150,100,"g"]],p:"10,25 45,55 80,88 100,96",C:[[112,82,90,96,108,"up"]],e:[116,92,114,42]}],
+["Inside Bar Breakout","Beginner","pa","Pauses inside strong momentum moves.","Identify one or more candles completely contained within the high and low of a preceding mother bar, then study the break of the mother bar in the trend direction.","On the break of the mother bar high (buy) or low (sell), with the trend.","At the other end of the inside bar or mother bar.","2R or the next zone.","Tiny mother bars (the spread eats the reward) and trading against the trend.",{p:"10,112 25,102 40,92",C:[[60,62,66,92,96,"up"],[84,70,74,86,90,"dn"],[108,40,46,80,84,"up"]],L:[[54,62,150,62,"b"]],e:[116,62,92,6]}],
+["Trendline Bounce and Break-Retest","Beginner","pa","Steady, angled trends.","Connect at least two clear swing lows (uptrend) or swing highs (downtrend). Study continuation on the third touch, or a reversal after a clean break and retest.","On the third touch with a rejection candle (bounce), or after a close beyond the line and a retest (break).","Beyond the trendline or the last swing.","The previous swing, or the opposite side of the channel.","Forcing a line through two points that do not clearly match, or treating a wick as a break.",{p:"10,106 30,80 42,92 70,56 82,70 110,34 122,48",L:[[30,99,150,33,"b"]],e:[123,48,62,12]}],
+["False Breakout (Fakeout)","Intermediate","pa","Range extremes and obvious retail breakout levels.","Watch price briefly break a clear high or low, fail to hold, and close back inside the range. Study the reversal back toward the opposite side.","After a candle closes back inside the range.","Beyond the wick extreme.","The opposite side of the range.","Fading a break with strong momentum that closes outside and holds.",{p:"10,100 30,42 50,95 75,40 95,92 115,38 128,24 140,50",L:[[10,40,150,40,"r"]],D:[[128,24,"r"]],e:[141,52,26,96]}],
+["Chart Pattern Reversals","Intermediate","pa","Exhausted higher-timeframe trends.","Wait for two failed attempts at a level (double top or bottom) or three peaks (head and shoulders), and enter only after a candle closes through the neckline.","After a candle closes through the neckline.","Beyond the pattern extreme.","The pattern height projected from the neckline.","Trading a pattern before the neckline breaks, or in tiny ranges.",{p:"10,100 40,40 70,80 100,40 130,84",L:[[30,40,115,40,"r"],[30,80,150,80,"y"]],e:[131,84,34,116]}],
+
+["Moving Average Crossover","Beginner","ind","Strong directional trends (whipsaws in flat ranges).","Use a fast EMA (for example 9 or 20) crossing a slower EMA (50 or 200) to spot shifts in trend momentum.","When the fast EMA closes across the slow EMA in the direction of the higher-timeframe trend.","Beyond the recent swing, or 1.5 times ATR.","2R, or exit on the opposite cross.","Using it in flat ranges where it gives many false crosses.",{p:"10,90 30,100 50,86 70,96 90,70 110,58 130,40 150,30",Q:[["10,95 50,92 90,82 120,60 150,38 180,24","b"],["10,85 50,90 90,88 120,76 150,58 180,42","y"]],D:[[68,90,"g"]],e:[72,90,106,30]}],
+["200 EMA Dynamic Pullback","Beginner","ind","Clean intraday and swing trends.","Use the 200 EMA on H1/H4 as a trend filter and dynamic support or resistance. Enter when price pulls back to the EMA and prints a bullish or bearish trigger candle.","When price touches the EMA and a trigger candle closes in the trend direction.","Beyond the EMA or the pullback swing.","The previous swing, 2R.","Trading when price keeps crossing the 200 EMA back and forth (no trend).",{p:"10,92 35,62 55,78 85,48 105,72 140,30 170,12",Q:[["10,100 60,90 110,74 160,52 190,42","b"]],e:[106,72,86,28]}],
+["Bollinger Band Squeeze Breakout","Intermediate","ind","Quiet Asian sessions leading into London and New York.","Watch the upper and lower Bollinger Bands contract tightly during low volatility, then study the directional expansion once price closes outside a band.","When a candle closes outside the band after the squeeze.","Back inside, at the middle band or the opposite side of the squeeze.","2R, or trail behind the middle band.","Trading the first poke. Many squeezes fake out, so wait for a close.",{p:"10,60 40,58 70,62 100,60 120,58 135,44 155,28 175,14",Q:[["10,25 50,42 90,54 120,56 140,40 175,15 190,8","b"],["10,95 50,78 90,66 120,64 140,82 175,108 190,115","b"]],e:[137,46,62,10]}],
+["Bollinger Band Mean Reversion","Intermediate","ind","Non-trending, sideways pairs.","In a flat market, study price touching the outer Bollinger Band together with an overbought or oversold reading, aiming back toward the middle band (20 SMA).","At the outer band with an overbought or oversold reading and a rejection candle.","Beyond the band extreme.","The middle band (20 SMA).","Fading a strong trend where price rides along the band.",{p:"10,62 30,32 50,64 70,95 90,62 110,31 128,45",L:[[10,30,170,30,"b"],[10,95,170,95,"b"],[10,62,170,62,"y"]],e:[110,32,20,62]}],
+["RSI Divergence Reversal","Intermediate","ind","Spotting fading momentum near key levels.","Look for price making a lower low while RSI makes a higher low (bullish divergence) at a major support zone, and wait for a confirmation candle before entering.","After a confirmation candle at a major zone.","Beyond the swing low (or high for sells).","The nearest opposite zone.","Trading divergence alone, or in very strong trends where it keeps failing.",{p:"10,15 40,45 65,28 100,58 130,30",Q:[["10,90 40,108 65,95 100,100 130,85","b"]],L:[[10,72,190,72,"m"],[40,45,100,58,"r"],[40,108,100,100,"g"]],e:[132,30,66,8]}],
+["MACD Cross with Trend Filter","Intermediate","ind","H1/H4 trend continuation.","Filter direction with a higher-timeframe moving average, then look for MACD line crossovers or zero-line crosses in that same direction after a pullback.","On a MACD cross or zero-line cross in the direction of the MA filter, after a pullback.","Beyond the pullback swing.","2R, or the previous swing.","MACD crosses inside a range, or against the filter.",{p:"10,60 40,66 60,50 85,56 105,36 150,20",Q:[["10,98 40,106 70,100 100,90 130,80 170,74","b"],["10,64 190,38","y"]],L:[[10,90,190,90,"m"]],e:[104,38,56,10]}],
+["Pivot Point Bounce or Breakout","Intermediate","ind","Day trading major pairs during active sessions.","Plot daily or weekly floor pivot levels (PP, R1, R2, S1, S2) to study intraday reactions, bounces and session breakouts around objective horizontal levels.","On a rejection at a pivot level (bounce), or a close through it and a retest (breakout).","Beyond the pivot level.","The next pivot level.","Trading in quiet hours, or at a pivot in the middle of a range.",{L:[[10,60,190,60,"y"],[10,35,190,35,"r"],[10,12,190,12,"r"],[10,85,190,85,"g"],[10,108,190,108,"g"]],T:[[180,10,"R2"],[180,33,"R1"],[180,58,"PP"],[180,83,"S1"],[180,106,"S2"]],p:"10,70 35,86 55,62 80,36 100,58 125,85",e:[125,85,96,60]}],
+
+["Opening Range Breakout (ORB)","Intermediate","sess","Intraday indices, gold (XAU/USD) and major USD pairs.","Mark the high and low of the first 15 or 30 minutes of the London or New York session and study breakouts, retests or fakeouts of that opening box.","After a close outside the opening box, or on a retest of its edge.","Inside the box (middle or opposite side).","1R to 3R. Study each in your journal.","Very narrow or very wide boxes, and trading right after a news spike.",{R:[[40,50,50,28,"b"]],L:[[90,50,170,50,"b"]],p:"10,70 40,60 55,76 70,52 88,66 98,46",T:[[42,46,"opening box"]],e:[99,48,64,22]}],
+["London Breakout (Asian Range Box)","Intermediate","sess","EUR/USD and GBP/USD at the London open.","Box the tight overnight Asian session high and low, then watch how London volume sweeps one side or breaks out for the main intraday move.","On a close beyond the Asian box (or after a sweep and return), in the direction of the daily bias.","Inside the box.","The range height projected, or the next zone.","Wide Asian ranges, and trading late in the London session.",{R:[[20,55,60,15,"b"]],L:[[80,55,170,55,"b"],[80,70,170,70,"b"]],p:"10,64 25,58 40,66 55,57 70,65 85,72 100,52",T:[[24,50,"Asian box"]],e:[101,52,68,20]}],
+["Fibonacci Retracement Confluence","Intermediate","sess","Deep pullbacks in established trends.","Draw Fibonacci from a clear swing low to swing high and look for pullbacks into the 50% to 61.8% zone that overlap with a prior support or resistance level or a moving average.","At the 50% to 61.8% zone when it overlaps a level or average, with a trigger candle.","Beyond the 78.6% level or the swing.","The previous swing high or low, or beyond.","Drawing Fibs on unclear swings, or trading Fib levels with no other reason.",{p:"10,105 80,20 118,68",R:[[80,62,100,11,"y"]],L:[[80,67,180,67,"b"]],T:[[120,58,"50% - 61.8%"]],e:[119,68,80,22]}],
+["Supply and Demand Zone Return","Intermediate","sess","Clean H1/H4 impulse moves.","Identify a tight consolidation base followed by an explosive departure (Rally-Base-Rally or Drop-Base-Rally) and study price reactions when it returns to that unvisited base for the first time.","At the first return to a fresh zone, with a rejection candle.","Beyond the far side of the zone.","The next opposite zone, 2R or more.","Old, tested or very large zones.",{p:"10,30 40,90 55,92 70,88 85,50 110,25 130,50 150,88",R:[[40,84,125,12,"g"]],e:[152,88,100,42]}],
+
+["SMC Liquidity Sweep + CHoCH + FVG / OB","Advanced","smc","Session opens (London and New York), with strict demo testing and confirmation rules.","Wait for price to sweep obvious equal highs or lows, or a previous day high or low. Confirm a lower-timeframe Change of Character (CHoCH), then study entries on a pullback into a Fair Value Gap (FVG) or Order Block.","On the pullback into the FVG or order block after the CHoCH.","Beyond the sweep extreme.","The opposite liquidity pool.","Trading a sweep without a CHoCH, or marking tiny FVGs.",{L:[[25,42,95,42,"y"],[48,66,125,66,"r"]],p:"10,100 30,42 48,66 70,42 82,30 98,72 112,58",R:[[104,56,18,10,"y"]],D:[[82,30,"r"]],T:[[84,24,"sweep"],[100,84,"CHoCH"]],e:[113,58,28,108]}],
+["SMC Full Framework","Advanced","smc","H4/Daily bias with M15 to H1 entries.","Combine market structure (BOS and CHoCH), liquidity pools, order blocks, fair value gaps and session timing into one map. Trade only when higher-timeframe bias, a liquidity event and an entry zone all agree.","In the order block or FVG that caused a structure break, in the direction of the higher-timeframe bias.","Beyond the zone or the sweep, with an ATR buffer.","The next liquidity pool, at least 2R.","Marking everything, ignoring the higher-timeframe bias, entering without confirmation, or skipping proper position sizing.",{L:[[20,14,180,14,"y"],[70,50,125,50,"m"]],R:[[92,70,36,12,"g"]],p:"10,108 30,80 44,92 70,50 88,62 104,44 118,76 150,34",T:[[24,10,"liquidity target"],[40,44,"BOS"],[94,98,"OB + FVG"]],e:[119,76,90,16]}],
+["CRT (Candle Range Theory)","Advanced","crt","4H candle ranges with H1 or M30 entries. Same idea as the CRT tool in Downloads.","Use the high to low range of a reference candle (often the 4H). Watch price sweep one side, close back inside the range, then study movement toward the other side or a lower-timeframe structure shift.","After a lower-timeframe break and retest (H1 or M30) back inside the range.","Beyond the sweep extreme plus a small ATR buffer.","The other side of the range (the 50% level as a first target).","Treating every poke as a sweep. If candles keep closing outside, it is a breakout, not a sweep.",{R:[[20,30,60,60,"b"]],L:[[80,30,150,30,"g"]],p:"10,60 25,48 45,70 60,62 66,100 82,86 100,66 125,40",D:[[66,100,"r"]],T:[[22,26,"4H range"],[44,112,"sweep"]],e:[100,66,106,30]}],
+["Volume Profile (Session, Fixed, Anchored)","Advanced","vp","Value areas and low-volume gaps, intraday or swing.","Use session, fixed range or anchored volume profiles to find high-volume nodes (acceptance), low-volume nodes (fast-move areas) and the Point of Control (POC), then study reactions with trend context.","On a rejection or retest at the POC, a value area edge or a low-volume node, with a trigger candle.","Beyond the node or value area edge.","The next high-volume node or value area edge.","Using volume profile as a stand-alone signal. Remember forex volume is usually tick volume only.",{R:[[10,20,18,9,"b"],[10,30,30,9,"b"],[10,40,52,9,"b"],[10,50,84,9,"y"],[10,60,58,9,"b"],[10,70,34,9,"b"],[10,80,20,9,"b"]],L:[[10,55,190,55,"y"]],p:"100,95 112,72 126,58 140,56 158,30 178,22",T:[[12,104,"volume by price"],[100,108,"POC line"]]}],
+["Order Flow and Absorption","Advanced","of","Futures order-flow tools (footprint, DOM), or as chart context in forex.","Study aggressive market orders versus passive limit orders. When heavy aggressive buying or selling fails to move price (absorption), trapped traders may fuel a reversal.","After absorption at a key level and a candle closing against the aggressors.","Beyond the absorbed level.","The next zone, or where trapped traders’ stops sit.","Expecting true order flow data in spot forex, or treating it as a guaranteed signal.",{L:[[90,44,150,44,"r"]],p:"10,100 40,82 70,64 98,50 118,47 128,50 140,72",A:[[50,108,86,60,"g"]],T:[[94,38,"passive sellers"],[14,116,"aggressive buyers absorbed"]],e:[141,72,40,108]}]
+];
+function stratInner(o){
+ PCOL.m="var(--muted)";let s='';
+ (o.R||[]).forEach(r=>{s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="'+PCOL[r[4]]+'" opacity=".2" stroke="'+PCOL[r[4]]+'" stroke-width=".8"/>'});
+ (o.L||[]).forEach(l=>{s+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="'+PCOL[l[4]]+'" stroke-width="1.5" stroke-dasharray="4 3"/>'});
+ (o.Q||[]).forEach(q=>{s+='<polyline fill="none" stroke="'+PCOL[q[1]]+'" stroke-width="1.8" points="'+q[0]+'"/>'});
+ (o.C||[]).forEach(c=>{const cl=c[5]==="up"?"up":"dn";s+='<line x1="'+c[0]+'" x2="'+c[0]+'" y1="'+c[1]+'" y2="'+c[4]+'" class="'+cl+'" stroke-width="1.5"/><rect x="'+(c[0]-5)+'" y="'+c[2]+'" width="10" height="'+Math.max(c[3]-c[2],2)+'" class="'+cl+'"/>'});
+ if(o.p)s+='<polyline class="ln" style="stroke-width:2.2" stroke="var(--text)" points="'+o.p+'"/>';
+ (o.A||[]).forEach(a=>{s+=arrow(a[0],a[1],a[2],a[3],PCOL[a[4]])});
+ (o.D||[]).forEach(d=>{s+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="3.5" fill="'+PCOL[d[2]]+'"/>'});
+ if(o.e){const x=o.e[0],y=o.e[1],sl=o.e[2],tp=o.e[3],len=Math.min(40,172-x);s+='<line x1="'+(x-4)+'" x2="'+(x+len)+'" y1="'+sl+'" y2="'+sl+'" stroke="var(--red)" stroke-width="1.5"/><line x1="'+(x-4)+'" x2="'+(x+len)+'" y1="'+tp+'" y2="'+tp+'" stroke="var(--accent)" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/>'+T(x+len+3,sl+3,"SL","sm")+T(x+len+3,tp+3,"TP","sm")}
+ (o.T||[]).forEach(t=>{s+=T(t[0],t[1],t[2],"sm")});
+ return s}
+const stratSVG=o=>S("200 120",stratInner(o));
+const stratLesson=s=>'<b>Idea:</b> '+s[4]+'<br><b>Best used:</b> '+s[3]+'<br><b>Entry:</b> '+s[5]+'<br><b>Stop:</b> '+s[6]+'<br><b>Target:</b> '+s[7]+'<br><b>Avoid:</b> '+s[8]+'<br>'+stratSVG(s[9]);
+const SL=g=>STRATS.filter(s=>s[2]===g).map(s=>[s[0]+" ("+s[1]+")",()=>stratLesson(s)]);
+const N2={
+pas:{t:"Price action strategies",g:"Learn 8 simple strategies that use only the chart. Pick one and practise it on demo.",
+l:[["How to use these strategies","Every strategy follows the same plan: 1) find the trend and zones on H4/Daily, 2) wait for the setup, 3) wait for a confirmation candle to close, 4) place a stop and aim for at least 2R, 5) write it in your journal. In each picture, the white line is price, <b>SL</b> is the stop and <b>TP</b> is the target, and the circle is the entry. These are study models, not signals. Pick ONE and test it on demo for 50 trades before adding another."]].concat(SL("pa")),
+task:"Choose ONE strategy from this list. Write its rules on one page, then find 10 past examples on an H4 chart. Mark the entry, stop and target on each and note the result in R.",
+chk:["I understand all 8 strategies at a basic level","I chose one to practise","I wrote its rules on one page","I always wait for the candle to close"],
+q:[["What do all these strategies wait for before entering?","A confirmation candle close at a key zone."],["Where does the stop go on a pin bar trade?","Beyond the tip of the wick."],["Why wait for the retest on a breakout?","It avoids many false breakouts."]]},
+inds:{t:"Indicator strategies",g:"Use indicators as clear, rule-based filters with 7 structured strategies.",
+l:[["How to use indicators well","Indicators lag price, so use them to <b>confirm</b> what the chart already shows, not to predict. Keep two or three on the chart that do different jobs: trend (moving average), momentum (RSI or MACD), volatility (Bollinger Bands or ATR). Always check the higher-timeframe trend first and wait for a candle close."]].concat(SL("ind")),
+task:"Pick ONE indicator strategy. Add only its tools to a clean chart. Find 10 past examples, mark entry, stop and target, and note if the indicator helped or gave a false signal.",
+chk:["I know which job each indicator does","I use 3 tools or fewer","I check the higher-timeframe trend first","I know which markets each strategy suits"],
+q:[["Do indicators predict the future?","No. They lag price and are best used to confirm."],["When does a moving average cross fail most?","In flat, ranging markets."],["What does a Bollinger squeeze show?","Low volatility that often comes before a bigger move."]]},
+sess:{t:"Session, Fibonacci and zone strategies",g:"Combine time of day, Fibonacci and supply and demand zones into four intermediate strategies.",
+l:[["Why time matters","Most forex moves start at the London and New York opens. The Asian session is usually quieter. These strategies use that rhythm: box a quiet period, then study how price leaves it. Check your broker’s server time before marking boxes. The free ORB tool in Downloads helps you study the opening range."]].concat(SL("sess")),
+task:"Mark the Asian range and the London open on a 15M chart for 10 days. Note how price left the box each day (breakout, sweep and return, or no move).",
+chk:["I know the session times in my time zone","I can mark an opening range box","I can draw a Fibonacci from a clear swing","I can tell a fresh zone from a tested one"],
+q:[["What is the Asian box?","The high and low of the quiet overnight session."],["Which Fibonacci zone is most watched?","50% to 61.8%."],["Why prefer a fresh zone?","Each touch uses up the waiting orders."]]},
+smc:{t:"SMC playbook: structure, liquidity and imbalance",g:"Put structure, liquidity, order blocks and fair value gaps into one organised map, and avoid the common traps.",
+l:[["SMC in one page","Smart Money Concepts (SMC) organise a chart around: <b>market structure</b> (BOS and CHoCH), <b>liquidity pools</b> (equal highs and lows, session and day highs and lows), <b>order blocks</b> and <b>fair value gaps</b>, often with session timing. It is a way to map where orders may sit, not a crystal ball."],
+["Build the map step by step","1) <b>Bias</b>: Daily/H4 trend. 2) <b>Liquidity</b>: mark the obvious highs and lows. 3) <b>Wait</b> for price to sweep one side. 4) <b>Confirm</b>: a CHoCH or BOS on M15/H1. 5) <b>Zone</b>: the order block or FVG that caused it. 6) <b>Entry</b> on the return, with a stop beyond the sweep. 7) <b>Target</b> the opposite liquidity, minimum 2R."],
+["Common traps","Marking every tiny FVG or order block. Ignoring the higher-timeframe bias. Entering without a confirming structure break. Stops placed too tight so normal noise stops you out. Skipping position sizing. Using it at quiet hours when moves are fake."],
+["Keep it honest","SMC ideas are interpretations. Two traders can mark the same chart differently, and the setups fail often. Keep a journal, test 50 trades on demo, and count the failures as well as the wins."]].concat(SL("smc")),
+task:"On the H1 chart of gold or EUR/USD, follow the 7 steps for 10 days. Take screenshots of each step and write why you would or would not have traded.",
+chk:["I can follow the 7-step map","I mark only the clear zones","I check the higher-timeframe bias first","I know the common traps"],
+q:[["What comes after a liquidity sweep?","Wait for a CHoCH or BOS as confirmation."],["Why not mark every FVG?","Most tiny gaps mean nothing. Only mark those from strong moves."],["Where does the stop go?","Beyond the sweep or zone, with a small buffer."]]},
+crt:{t:"CRT: Candle Range Theory",g:"Use the range of one reference candle to study sweeps, returns and moves to the other side.",
+l:[["The idea in simple words","Pick a reference candle, usually the 4H. Its high and low make a <b>range box</b>. CRT studies what happens when price pokes outside that box (a sweep), closes back inside, and then moves toward the other side."],
+["Sweep versus true breakout","If price pokes out and the candle <b>closes back inside</b>, it may be a sweep. If candles keep <b>closing outside</b> and hold, it is a real breakout, and the CRT idea has failed. The close decides."],
+["Lower-timeframe confirmation","After the return inside the range, drop to H1 or M30. Wait for a break of structure and a retest in the new direction. Enter there. Put the stop beyond the sweep extreme (add a small ATR buffer) and aim for the other side of the range, with the 50% level as a first target."],
+["Why it fails","Strong trend days, news, and weekly moves can carry price straight through the range. Do not trade it when the Daily trend is strongly the other way. Use the free CRT tool in Downloads to study many examples on your chart."]].concat(SL("crt")),
+task:"On a gold or EUR/USD chart, mark 4H ranges for 10 days. For each, note: was there a sweep, did it close back inside, did it reach the other side or the 50% level?",
+chk:["I can mark the 4H range","I can tell a sweep from a breakout","I wait for a lower-timeframe confirmation","I know why CRT setups fail"],
+q:[["What makes a sweep different from a breakout?","The candle closes back inside the range."],["Which timeframes does CRT often use?","4H for the range, H1 or M30 for the entry."],["What is a first target?","The 50% level of the range."]]},
+vp:{t:"Volume profile: session, fixed range and anchored",g:"Read where trading activity happened across price, and use value areas and the Point of Control as context.",
+l:[["What volume profile shows","A normal volume bar shows activity over <b>time</b>. A volume profile turns it sideways and shows activity at each <b>price</b>. Long bars mean lots of trading at that price. Short bars mean little."],
+["Key words","<b>High-volume node (HVN):</b> a price with lots of trading, where price is comfortable (acceptance). <b>Low-volume node (LVN):</b> little trading, so price often moves through it quickly. <b>Point of Control (POC):</b> the single price with the most volume. <b>Value area:</b> the zone holding about 70% of the volume (VAH is the top, VAL the bottom)."],
+["Session or daily profile","Draws one profile per session or day. Look at the previous day’s POC and value area. If price opens inside the old value area, it often rotates inside it. If it opens outside and accepts there, a bigger move may follow."],
+["Fixed range (FRVP)","You choose the start and end. Draw it over a consolidation box or one impulse leg to see where most trading happened inside that swing. The POC inside a range often acts as a magnet."],
+["Anchored (AVP)","You anchor the start to an event: a swing high or low, a news release, or a session open. It shows how volume builds from that point forward, and where the average participant is positioned."],
+["The forex reality","Spot forex has no single central volume. Most platforms show <b>tick volume</b> (how many price changes) as a stand-in, which is a rough proxy. Futures such as 6E (euro) and GC (gold) have real volume, so many traders study profiles on those charts."],
+["How to use it","Look for value areas and POC reactions, and for fast moves through LVN gaps. Pair it with trend direction and a confirmation candle. Never treat a level as a guaranteed turn."]].concat(SL("vp")),
+task:"On a daily or session profile of gold or a major pair, mark the previous day’s POC, VAH and VAL. Note how price behaved around them the next day.",
+chk:["I know HVN, LVN, POC and value area","I know session, fixed and anchored profiles","I know forex volume is a proxy","I pair it with trend and confirmation"],
+q:[["What is the POC?","The price level with the most traded volume."],["What do low-volume nodes often mean?","Price tends to move through them quickly."],["Why is forex volume a proxy?","Spot forex has no central exchange, so tick volume is used."]]},
+of:{t:"Order flow: aggressive versus passive orders",g:"Understand the idea of order flow, absorption and trapped traders, and use it as context, not as a signal.",
+l:[["Passive and aggressive orders","<b>Passive</b> orders are limit orders waiting at a price. <b>Aggressive</b> orders are market orders that hit those waiting orders right now. Buyers hitting the ask are aggressive buyers. Sellers hitting the bid are aggressive sellers."],
+["Absorption","When many aggressive buy orders hit a wall of passive sell orders and price does not rise, the sell orders are <b>absorbing</b> the buying. Price stalls. If the aggressive side runs out, price can reverse."],
+["Trapped traders","Traders who bought into a failed breakout are stuck in a losing trade. When price turns, their stop orders and panic exits become fuel for the move the other way. That is why strong reactions often happen at failed breakouts and sweeps."],
+["Tools (mostly futures)","<b>DOM</b> (depth of market) shows resting limit orders. <b>Footprint charts</b> show buy and sell volume inside each candle. <b>Delta</b> is buy volume minus sell volume. <b>Time and sales</b> lists each trade. These need data from a centralised market such as futures."],
+["The forex reality","Spot forex is decentralised, so retail traders do not see the full order book. Many combine chart structure, momentum and tick volume as a proxy, or study order flow on futures (for example euro or gold futures)."],
+["How to use it","Treat order flow as <b>context</b>. Look for absorption at a level you already marked, then wait for a candle to close against the aggressors. It is advanced, easy to over-read, and never a guaranteed signal."]].concat(SL("of")),
+task:"Read about footprint charts and delta. Then on a normal chart, find 5 failed breakouts and write what likely trapped traders did next.",
+chk:["I know passive versus aggressive orders","I know what absorption means","I know the forex data limits","I treat it as context, not a signal"],
+q:[["What is absorption?","Aggressive orders hit passive orders but price does not move."],["Why do trapped traders matter?","Their exits add fuel when price reverses."],["Is full order book data available in spot forex?","No. It is decentralised."]]}
+};
+
 const C0=COURSE0,V0=VIS0;
-const COURSE=[NEW.start,C0[0],C0[1],NEW.combo,C0[2],NEW.pa,NEW.sd,NEW.liq,NEW.fvg,C0[3],NEW.fund,C0[4],NEW.strat,C0[5],C0[6],C0[7]];
-const VIS=[NEWV.start,V0[0],V0[1],NEWV.combo,V0[2],NEWV.pa,NEWV.sd,NEWV.liq,NEWV.fvg,V0[3],NEWV.fund,V0[4],NEWV.strat,V0[5],V0[6],V0[7]];
-const WCOL=["#9bd65a","#19d3a2","#3b82f6","#ec7ad0","#f5b84b","#8b5cf6","#22c3e6","#3b82f6","#f5b84b","#19d3a2","#ec7ad0","#f0506e","#9bd65a","#8b5cf6","#22c3e6","#f0506e"];
-const WIC=["🌱","🌍","🕯️","🔗","📈","🧭","🟦","💧","⚡","🧰","📰","🛡️","🏆","🧩","🔬","🧠"];
+const COURSE=[NEW.start,C0[0],C0[1],NEW.combo,C0[2],NEW.pa,C0[4],N2.pas,NEW.sd,C0[3],N2.inds,NEW.fund,N2.sess,NEW.liq,NEW.fvg,N2.smc,N2.crt,N2.vp,N2.of,C0[5],C0[6],C0[7]];
+const VIS=[NEWV.start,V0[0],V0[1],NEWV.combo,V0[2],NEWV.pa,V0[4],[],NEWV.sd,V0[3],[],NEWV.fund,[],NEWV.liq,NEWV.fvg,[],[],[],[],V0[5],V0[6],V0[7]];
+const PAL=["#9bd65a","#19d3a2","#3b82f6","#ec7ad0","#f5b84b","#8b5cf6","#22c3e6","#f0506e"];
+const WCOL=Array.from({length:22},(_,i)=>PAL[i%8]);
+const WIC=["🌱","🌍","🕯️","🔗","📈","🧭","🛡️","🎯","🟦","🧰","📐","📰","⏰","💧","⚡","🧠","🕰️","📊","🌊","🧩","🔬","🧘"];
 
 /* ===== Pattern library ===== */
 const arrow=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>[(x2-8*Math.cos(a+d)).toFixed(1),(y2-8*Math.sin(a+d)).toFixed(1)],p=h(.45),q=h(-.45);return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="2"/><polygon points="'+x2+','+y2+' '+p[0]+','+p[1]+' '+q[0]+','+q[1]+'" fill="'+c+'"/>'};
@@ -983,14 +1084,14 @@ const EX=[
 const GAL=names=>fig(S("640 "+(Math.ceil(names.length/3)*150),names.map((nm,i)=>{const p=CHARTS.find(c=>c[0]===nm);return '<svg x="'+(i%3)*213+'" y="'+Math.floor(i/3)*150+'" width="213" height="130" viewBox="0 0 200 120">'+patInner(p)+'</svg>'+T((i%3)*213+106,Math.floor(i/3)*150+144,nm,"t","middle")}).join("")),"Key chart patterns. Dashed lines are the neckline, trendlines or support and resistance. The arrow shows the usual direction after a confirmed break.");
 
 /* Library UI */
-const LIBTABS=[["candles","Candlesticks"],["charts","Chart patterns"],["trades","Trade examples"]];
+const LIBTABS=[["candles","Candlesticks"],["charts","Chart patterns"],["strats","Strategies"],["trades","Trade examples"]];
 let libTab="candles",libBias="all",libK="all",libQ="";
 const BL={bull:"Bullish",bear:"Bearish",neu:"Neutral"};
 function chip(par,txt,on,fn){const b=document.createElement("button");b.type="button";b.textContent=txt;b.className=on?"on":"";b.onclick=fn;par.appendChild(b)}
 function renderLib(){
  const tabs=$("libTabs"),ctl=$("libCtl");tabs.innerHTML="";ctl.innerHTML="";
  LIBTABS.forEach(t=>chip(tabs,t[1],libTab===t[0],()=>{libTab=t[0];libBias="all";libK="all";renderLib()}));
- if(libTab!=="trades"){
+ if(libTab==="strats"){[["all","All levels"],["Beginner","Beginner"],["Intermediate","Intermediate"],["Advanced","Advanced"]].forEach(b=>chip(ctl,b[1],libK===b[0],()=>{libK=b[0];renderLib()}))}else if(libTab!=="trades"){
   [["all","All"],["bull","Bullish"],["bear","Bearish"],["neu","Neutral"]].forEach(b=>chip(ctl,b[1],libBias===b[0],()=>{libBias=b[0];renderLib()}));
   (libTab==="candles"?[["all","Any size"],["1","1 candle"],["2","2 candles"],["3","3+ candles"]]:[["all","All kinds"],["Reversal","Reversal"],["Continuation","Continuation"],["Either way","Either way"]]).forEach(b=>chip(ctl,b[1],libK===b[0],()=>{libK=b[0];renderLib()}));
  }
@@ -1007,6 +1108,10 @@ function renderCards(){
   CHARTS.forEach(p=>{if((libBias!=="all"&&p[1]!==libBias)||(libK!=="all"&&p[2]!==libK)||(q&&p[0].toLowerCase().indexOf(q)<0))return;n++;
    h+='<div class="pcard"><div class="pfig">'+patSVG(p)+'</div><h3>'+p[0]+'</h3><div class="ptags"><span class="pb '+p[1]+'">'+BL[p[1]]+'</span><span class="pb">'+p[2]+'</span></div><p>'+p[6]+'</p><p class="ptip"><b>How to use:</b> '+p[7]+'</p></div>'});
   out.className="libgrid";$("libInfo").textContent=n+" chart patterns. Dashed lines = neckline, trendlines or levels. Arrow = usual direction after a confirmed break.";
+ }else if(libTab==="strats"){
+  STRATS.forEach((x,i)=>{if((libK!=="all"&&x[1]!==libK)||(q&&x[0].toLowerCase().indexOf(q)<0))return;n++;
+   h+='<div class="pcard"><div class="pfig">'+stratSVG(x[9])+'</div><h3>'+(i+1)+'. '+x[0]+'</h3><div class="ptags"><span class="pb '+(x[1]==="Beginner"?"bull":x[1]==="Advanced"?"bear":"mid")+'">'+x[1]+'</span><span class="pb">'+GRP[x[2]]+'</span></div><p><b>Idea:</b> '+x[4]+'</p><p class="ptip"><b>Best used:</b> '+x[3]+'</p><p class="ptip"><b>Entry:</b> '+x[5]+'</p><p class="ptip"><b>Stop:</b> '+x[6]+' <b>Target:</b> '+x[7]+'</p><p class="ptip"><b>Avoid:</b> '+x[8]+'</p></div>'});
+  out.className="libgrid";$("libInfo").textContent=n+" strategies, ordered from easiest to hardest. White line = price, circle = entry, SL = stop, TP = target. Study models, not signals.";
  }else{
   EX.forEach(e=>{n++;h+='<div class="pcard"><h3>'+e[0]+'</h3><div class="pfig">'+tradeFig(e[1],e[2])+'</div><p>'+e[3]+'</p></div>'});
   out.className="libgrid wide";$("libInfo").textContent="Four worked examples: location, pattern, confirmation, then entry, stop and target. Education only, not signals.";
@@ -1016,7 +1121,7 @@ function renderCards(){
 $("libQ").addEventListener("input",e=>{libQ=e.target.value.trim();renderCards()});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-tab]");if(a){libTab=a.dataset.tab;libBias="all";libK="all";renderLib()}});
 renderLib();
-const LIB={2:["candles","Open the candlestick library (all patterns with pictures)"],3:["candles","See all 2 and 3 candle patterns with pictures"],5:["charts","Open the chart pattern library"]};
+const LIB={7:["strats","Open the strategy library with pictures"],10:["strats","See all indicator strategies with pictures"],12:["strats","See the session and zone strategies with pictures"],15:["strats","See the SMC strategies with pictures"],16:["strats","See the CRT strategy with a picture"],17:["strats","See the volume profile strategy with a picture"],18:["strats","See the order flow strategy with a picture"],2:["candles","Open the candlestick library (all patterns with pictures)"],3:["candles","See all 2 and 3 candle patterns with pictures"],5:["charts","Open the chart pattern library"]};
 VIS[3].push(()=>fig(tradeFig(EX[0][1],EX[0][2]),EX[0][3]),()=>fig(tradeFig(EX[1][1],EX[1][2]),EX[1][3]));
 VIS[5].push(()=>GAL(["Head and Shoulders","Double Bottom","Ascending Triangle","Bull Flag","Cup and Handle","Rising Wedge"]));
 VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[30,70,28,65],[72,78,68,74],[70,72,30,34]],[[60,64,45,48],[44,70,40,66],[64,85,62,82]]].map((cs,i)=>'<svg x="'+i*213+'" y="0" width="213" height="140" viewBox="0 0 200 130">'+miniInner(cs,i===1?"up":"down",i===1?"down":"up")+'</svg>'+T(i*213+106,160,["Morning star","Evening star","Three outside up"][i],"t","middle")).join("")),"More ways candles combine. Dashed line = trend before. Arrow = the move the pattern suggests."));
@@ -1027,11 +1132,20 @@ VIS[2].push(()=>fig(S("640 170",[[[80,84,50,55],[44,48,38,42],[48,86,46,80]],[[3
     '<details class="wkbox" id="wk'+i+'" style="--wc:'+WCOL[i]+'"'+(i===0?" open":"")+'><summary><span class="n">'+WIC[i]+' MODULE '+(i+1)+'</span>'+w.t+'</summary>'+
     '<p class="goal"><b>Goal:</b> '+w.g+'</p>'+(LIB[i]?'<p class="noprint"><a class="btn sm" href="#patterns" data-tab="'+LIB[i][0]+'">'+LIB[i][1]+' →</a></p>':'')+
     VIS[i].map(f=>f()).join("")+
-    w.l.map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>').join("")+
+    w.l.map(x=>'<details><summary>'+x[0]+'</summary><p>'+(typeof x[1]==="function"?x[1]():x[1])+'</p></details>').join("")+
     '<h4>Practice task</h4><p class="goal">'+w.task+'</p>'+
     '<h4>Checklist</h4><ul class="chk">'+w.chk.map((c,j)=>'<li><label><input type="checkbox" id="c'+i+'_'+j+'">'+c+'</label></li>').join("")+'</ul>'+
     '<h4>Self-test</h4>'+w.q.map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")+
     '</details>').join("");
+
+  /* roadmap chips */
+  const road=document.getElementById("road");
+  COURSE.forEach((w,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.style.setProperty("--wc",WCOL[i]);
+    b.innerHTML=WIC[i]+' <span><b>M'+(i+1)+'</b> '+w.t+'</span>';
+    b.onclick=()=>{const d=document.getElementById("wk"+i); d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"})};
+    road.appendChild(b);
+  });
 
   /* progress */
   const boxes=[...box.querySelectorAll(".chk input")];
@@ -1057,7 +1171,7 @@ const pages=["home","downloads","course","patterns","guides","contact","disclaim
 function route(){
   let h=location.hash.slice(1); if(!pages.includes(h)) h="home";
   document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));
-  document.title = (h==="home"?"":h.charAt(0).toUpperCase()+h.slice(1)+" | ")+"DemoToDiscipline Trading Hub";
+  document.title = (h==="home"?"":h.charAt(0).toUpperCase()+h.slice(1)+" | ")+"SmartFX Trading Hub";
   window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);
