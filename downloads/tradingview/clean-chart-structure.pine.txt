@@ -1,0 +1,229 @@
+//@version=5
+indicator("Clean Chart: Structure + OB + FVG + Trendlines + EMA", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500)
+
+// ══ INPUTS ════════════════════════════════════════════════════════════════
+// ── EMAs (3 slots)
+g_ema = "EMAs"
+ema1_on  = input.bool(true,  "EMA 1", inline="e1", group=g_ema)
+ema1_len = input.int(9,      "", minval=1, inline="e1", group=g_ema)
+ema1_col = input.color(color.blue,   "", inline="e1", group=g_ema)
+ema2_on  = input.bool(true,  "EMA 2", inline="e2", group=g_ema)
+ema2_len = input.int(21,     "", minval=1, inline="e2", group=g_ema)
+ema2_col = input.color(color.orange, "", inline="e2", group=g_ema)
+ema3_on  = input.bool(true,  "EMA 3", inline="e3", group=g_ema)
+ema3_len = input.int(200,    "", minval=1, inline="e3", group=g_ema)
+ema3_col = input.color(color.white,  "", inline="e3", group=g_ema)
+
+// ── Market structure
+g_ms = "Market Structure (BOS / CHoCH)"
+show_struct = input.bool(true, "Show BOS / CHoCH", group=g_ms)
+show_swings = input.bool(true, "Show HH / HL / LH / LL", group=g_ms)
+swing_len   = input.int(5, "Swing Length", minval=2, maxval=30, group=g_ms)
+bull_col    = input.color(#089981, "Bullish color", group=g_ms)
+bear_col    = input.color(#f23645, "Bearish color", group=g_ms)
+
+// ── Order blocks
+g_ob = "Order Blocks"
+show_ob   = input.bool(true, "Show Order Blocks", group=g_ob)
+ob_count  = input.int(3, "Max OBs per side", minval=1, maxval=10, group=g_ob)
+ob_bull_c = input.color(color.new(#2157f3, 80), "Bull OB", group=g_ob)
+ob_bear_c = input.color(color.new(#ff5d00, 80), "Bear OB", group=g_ob)
+
+// ── FVG
+g_fvg = "Fair Value Gaps"
+show_fvg   = input.bool(true, "Show FVG", group=g_fvg)
+fvg_count  = input.int(4, "Max FVGs per side", minval=1, maxval=15, group=g_fvg)
+fvg_min    = input.float(0.3, "Min gap size (x ATR)", minval=0.0, step=0.05, group=g_fvg)
+fvg_bull_c = input.color(color.new(#00c853, 85), "Bull FVG", group=g_fvg)
+fvg_bear_c = input.color(color.new(#ff1744, 85), "Bear FVG", group=g_fvg)
+
+// ── Trendlines
+g_tl = "Trendlines"
+show_tl     = input.bool(true, "Show Trendlines", group=g_tl)
+tl_len      = input.int(10, "Trendline Swing Length", minval=3, maxval=50, group=g_tl)
+tl_count    = input.int(5, "Lines per side (bullish / bearish)", minval=1, maxval=15, group=g_tl)
+tl_slope    = input.bool(false, "Only rising support / falling resistance", group=g_tl)
+tl_up_col   = input.color(color.green, "Support line", group=g_tl)
+tl_dn_col   = input.color(color.red,   "Resistance line", group=g_tl)
+tl_width    = input.int(2, "Line width", minval=1, maxval=4, group=g_tl)
+
+atr_val = ta.atr(14)
+
+// ══ EMAs ══════════════════════════════════════════════════════════════════
+e1 = ta.ema(close, ema1_len)
+e2 = ta.ema(close, ema2_len)
+e3 = ta.ema(close, ema3_len)
+plot(ema1_on ? e1 : na, "EMA 1", ema1_col, 2)
+plot(ema2_on ? e2 : na, "EMA 2", ema2_col, 2)
+plot(ema3_on ? e3 : na, "EMA 3", ema3_col, 2)
+
+// ══ MARKET STRUCTURE ══════════════════════════════════════════════════════
+ph = ta.pivothigh(high, swing_len, swing_len)
+pl = ta.pivotlow(low,  swing_len, swing_len)
+
+var float lastPH  = na
+var int   lastPHx = na
+var bool  phBroken = true
+var float prevPH  = na
+
+var float lastPL  = na
+var int   lastPLx = na
+var bool  plBroken = true
+var float prevPL  = na
+
+var int trend = 0   // 1 bull, -1 bear, 0 unknown
+
+var array<box> bullOBs = array.new<box>()
+var array<box> bearOBs = array.new<box>()
+
+bool bullBreak = false
+bool bearBreak = false
+bool bullChoch = false
+bool bearChoch = false
+
+// ── new swing high
+if not na(ph)
+    if show_swings and not na(prevPH)
+        label.new(bar_index - swing_len, ph, ph > prevPH ? "HH" : "LH", style=label.style_label_down, color=color.new(color.white, 100), textcolor=ph > prevPH ? bull_col : bear_col, size=size.small)
+    prevPH   := ph
+    lastPH   := ph
+    lastPHx  := bar_index - swing_len
+    phBroken := false
+
+// ── new swing low
+if not na(pl)
+    if show_swings and not na(prevPL)
+        label.new(bar_index - swing_len, pl, pl > prevPL ? "HL" : "LL", style=label.style_label_up, color=color.new(color.white, 100), textcolor=pl > prevPL ? bull_col : bear_col, size=size.small)
+    prevPL   := pl
+    lastPL   := pl
+    lastPLx  := bar_index - swing_len
+    plBroken := false
+
+// ── bullish break (close above last swing high)
+if not phBroken and not na(lastPH) and close > lastPH
+    isChoch = trend == -1
+    bullBreak := true
+    bullChoch := isChoch
+    phBroken := true
+    if show_struct
+        line.new(lastPHx, lastPH, bar_index, lastPH, color=bull_col, style=isChoch ? line.style_solid : line.style_dashed, width=1)
+        label.new(int(math.round((lastPHx + bar_index) / 2)), lastPH, isChoch ? "CHoCH" : "BOS", style=label.style_label_down, color=color.new(color.white, 100), textcolor=bull_col, size=size.small)
+    // bullish OB = lowest candle between swing high and break
+    if show_ob
+        int off = math.min(bar_index - lastPHx, 300)
+        float mnL = low
+        int mnI = 0
+        for i = 0 to off
+            if low[i] < mnL
+                mnL := low[i]
+                mnI := i
+        bullOBs.unshift(box.new(bar_index - mnI, high[mnI], bar_index, low[mnI], border_color=na, bgcolor=ob_bull_c, extend=extend.right))
+        if bullOBs.size() > ob_count
+            box.delete(bullOBs.pop())
+    trend := 1
+
+// ── bearish break (close below last swing low)
+if not plBroken and not na(lastPL) and close < lastPL
+    isChoch = trend == 1
+    bearBreak := true
+    bearChoch := isChoch
+    plBroken := true
+    if show_struct
+        line.new(lastPLx, lastPL, bar_index, lastPL, color=bear_col, style=isChoch ? line.style_solid : line.style_dashed, width=1)
+        label.new(int(math.round((lastPLx + bar_index) / 2)), lastPL, isChoch ? "CHoCH" : "BOS", style=label.style_label_up, color=color.new(color.white, 100), textcolor=bear_col, size=size.small)
+    // bearish OB = highest candle between swing low and break
+    if show_ob
+        int off = math.min(bar_index - lastPLx, 300)
+        float mxH = high
+        int mxI = 0
+        for i = 0 to off
+            if high[i] > mxH
+                mxH := high[i]
+                mxI := i
+        bearOBs.unshift(box.new(bar_index - mxI, high[mxI], bar_index, low[mxI], border_color=na, bgcolor=ob_bear_c, extend=extend.right))
+        if bearOBs.size() > ob_count
+            box.delete(bearOBs.pop())
+    trend := -1
+
+// ── OB mitigation (price closes through the block)
+if bullOBs.size() > 0
+    for i = bullOBs.size() - 1 to 0
+        b = bullOBs.get(i)
+        if close < box.get_bottom(b)
+            box.delete(b)
+            bullOBs.remove(i)
+
+if bearOBs.size() > 0
+    for i = bearOBs.size() - 1 to 0
+        b = bearOBs.get(i)
+        if close > box.get_top(b)
+            box.delete(b)
+            bearOBs.remove(i)
+
+// ══ FAIR VALUE GAPS ═══════════════════════════════════════════════════════
+var array<box> bullFVGs = array.new<box>()
+var array<box> bearFVGs = array.new<box>()
+
+if show_fvg
+    if low > high[2] and (low - high[2]) > atr_val * fvg_min
+        bullFVGs.unshift(box.new(bar_index - 2, low, bar_index, high[2], border_color=na, bgcolor=fvg_bull_c, extend=extend.right))
+        if bullFVGs.size() > fvg_count
+            box.delete(bullFVGs.pop())
+    if high < low[2] and (low[2] - high) > atr_val * fvg_min
+        bearFVGs.unshift(box.new(bar_index - 2, low[2], bar_index, high, border_color=na, bgcolor=fvg_bear_c, extend=extend.right))
+        if bearFVGs.size() > fvg_count
+            box.delete(bearFVGs.pop())
+
+if bullFVGs.size() > 0
+    for i = bullFVGs.size() - 1 to 0
+        b = bullFVGs.get(i)
+        if close < box.get_bottom(b)
+            box.delete(b)
+            bullFVGs.remove(i)
+
+if bearFVGs.size() > 0
+    for i = bearFVGs.size() - 1 to 0
+        b = bearFVGs.get(i)
+        if close > box.get_top(b)
+            box.delete(b)
+            bearFVGs.remove(i)
+
+// ══ TRENDLINES ════════════════════════════════════════════════════════════
+// Bullish side = support lines through consecutive swing lows
+// Bearish side = resistance lines through consecutive swing highs
+tph = ta.pivothigh(high, tl_len, tl_len)
+tpl = ta.pivotlow(low,  tl_len, tl_len)
+
+var float t_ph_old_p = na
+var int   t_ph_old_x = na
+var float t_pl_old_p = na
+var int   t_pl_old_x = na
+var array<line> dnLines = array.new<line>()   // bearish / resistance
+var array<line> upLines = array.new<line>()   // bullish / support
+
+if show_tl
+    if not na(tph)
+        nx = bar_index - tl_len
+        if not na(t_ph_old_p)
+            if not tl_slope or tph < t_ph_old_p
+                dnLines.push(line.new(t_ph_old_x, t_ph_old_p, nx, tph, extend=extend.right, color=tl_dn_col, width=tl_width))
+                if dnLines.size() > tl_count
+                    line.delete(dnLines.shift())
+        t_ph_old_p := tph
+        t_ph_old_x := nx
+
+    if not na(tpl)
+        nx = bar_index - tl_len
+        if not na(t_pl_old_p)
+            if not tl_slope or tpl > t_pl_old_p
+                upLines.push(line.new(t_pl_old_x, t_pl_old_p, nx, tpl, extend=extend.right, color=tl_up_col, width=tl_width))
+                if upLines.size() > tl_count
+                    line.delete(upLines.shift())
+        t_pl_old_p := tpl
+        t_pl_old_x := nx
+
+// ══ ALERTS ════════════════════════════════════════════════════════════════
+alertcondition(bullBreak and not bullChoch, "Bullish BOS",   "Bullish BOS")
+alertcondition(bearBreak and not bearChoch, "Bearish BOS",   "Bearish BOS")
+alertcondition(bullChoch, "Bullish CHoCH", "Bullish CHoCH")
+alertcondition(bearChoch, "Bearish CHoCH", "Bearish CHoCH")
