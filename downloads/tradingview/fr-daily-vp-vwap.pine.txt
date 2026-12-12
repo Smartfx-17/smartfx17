@@ -1,0 +1,667 @@
+//@version=6
+// ══════════════════════════════════════════════════════════
+// Fixed Range Daily VP + VWAP [SmartFX]
+// Merged: SmartFX FR-DVP (UAE Noon) + TradingView VWAP
+// Session options: UAE Noon (12:00→12:00) or NY Close (17:30→17:30)
+// ══════════════════════════════════════════════════════════
+indicator(title="Fixed Range Daily VP + VWAP [SmartFX]", shorttitle="SmartFX FR-DVP+VWAP",
+     overlay             = true,
+     max_bars_back       = 5000,
+     max_boxes_count     = 500,
+     max_polylines_count = 100,
+     max_lines_count     = 500,
+     max_labels_count    = 500)
+
+// ══════════════════════════════════════════════════════════
+// INPUTS
+// ══════════════════════════════════════════════════════════
+string GRP_SESSION = "⏰ Session Settings"
+string GRP_PROFILE = "📊 Volume Profile"
+string GRP_VA      = "📐 Value Area"
+string GRP_VIZ     = "🎨 Visualization"
+string GRP_DASH    = "📋 Dashboard"
+string GRP_VWAP    = "〰️ VWAP Settings"
+string GRP_BANDS   = "〰️ VWAP Bands"
+string GRP_ALERTS  = "🔔 Alert Settings"
+
+// ── Session ──────────────────────────────────────────────
+string i_session = input.string("UAE Noon (12:00 → 12:00)",
+     "Session Boundary",
+     options = ["UAE Noon (12:00 → 12:00)", "NY Close (17:30 → 17:30)"],
+     group = GRP_SESSION,
+     tooltip = "UAE Noon = 12:00 PM UAE (UTC+4) = 08:00 London\nNY Close = 17:30 UAE (UTC+4) = 13:30 London = 09:30 NY open\n\nBoth sessions run exactly 24 hours.")
+
+// ── Volume Profile ───────────────────────────────────────
+int    i_days  = input.int(7,   "Days to Display",  minval = 1,  maxval = 30,  group = GRP_PROFILE)
+int    i_bins  = input.int(150, "Price Bins",        minval = 20, maxval = 200, group = GRP_PROFILE)
+string i_ltf   = input.timeframe("1", "LTF Resolution", group = GRP_PROFILE)
+bool   i_delta = input.bool(true, "Delta Mode", group = GRP_PROFILE)
+string i_range_mode = input.string("Extend", "Out-of-Range Handling",
+                 options = ["Clip", "Extend"], group = GRP_PROFILE)
+bool i_show_current = input.bool(false, "Show Current Session VP", group = GRP_PROFILE)
+
+// ── Value Area ───────────────────────────────────────────
+int  i_va_pct      = input.int(70,  "Value Area %", minval = 10, maxval = 100, group = GRP_VA)
+bool i_show_poc    = input.bool(true,  "Show POC",       group = GRP_VA)
+bool i_show_va     = input.bool(false, "Show VA Lines",  group = GRP_VA)
+bool i_show_labels = input.bool(true,  "Show POC Label", group = GRP_VA)
+
+// ── Visualization ────────────────────────────────────────
+color C_BULL   = input.color(color.rgb(0,   60,  180), "Buy Color",  group = GRP_VIZ)
+color C_BEAR   = input.color(color.rgb(200,  40,   40), "Sell Color", group = GRP_VIZ)
+color C_SIGNAL = input.color(color.rgb(255, 140,    0), "POC Color",  group = GRP_VIZ)
+int   i_transp = input.int(75, "Transparency", minval = 0, maxval = 85, group = GRP_VIZ)
+bool  i_show_hist = input.bool(true, "Show Histogram", group = GRP_VIZ)
+
+// ── Dashboard ────────────────────────────────────────────
+bool   i_show_dash = input.bool(true, "Show Dashboard", group = GRP_DASH)
+string i_dash_pos  = input.string("Top Right", "Dashboard Position",
+                     options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"],
+                     group = GRP_DASH)
+bool   i_show_lgnd = input.bool(true, "Show Legend", group = GRP_DASH)
+bool   i_dash_show_current = input.bool(true, "Dashboard: Show Current Data", group = GRP_DASH)
+
+// ── VWAP ─────────────────────────────────────────────────
+bool   hideonDWM    = input(false, "Hide VWAP on 1D or Above", group = GRP_VWAP, display = display.none)
+string vwap_anchor  = input.string("Session", "VWAP Anchor Period",
+     options = ["Session", "Week", "Month", "Quarter", "Year", "Decade", "Century", "Earnings", "Dividends", "Splits"],
+     group = GRP_VWAP)
+float  vwap_src_raw = input(hlc3, "VWAP Source", group = GRP_VWAP, display = display.none)
+int    vwap_offset  = input.int(0, "VWAP Offset", group = GRP_VWAP, display = display.none)
+
+// ── VWAP Bands ───────────────────────────────────────────
+string CALC_MODE_TOOLTIP = "Determines the units used to calculate band distance. 'Percentage' = multiplier of 1 means 1%."
+string calcModeInput = input.string("Standard Deviation", "Bands Calculation Mode",
+     options = ["Standard Deviation", "Percentage"], group = GRP_BANDS,
+     tooltip = CALC_MODE_TOOLTIP, display = display.none)
+bool  showBand_1 = input(true,  "", group = GRP_BANDS, inline = "band_1", display = display.none)
+float bandMult_1 = input.float(1.0, "Bands Multiplier #1", group = GRP_BANDS, inline = "band_1", step = 0.5, minval = 0, display = display.none, active = showBand_1)
+bool  showBand_2 = input(false, "", group = GRP_BANDS, inline = "band_2", display = display.none)
+float bandMult_2 = input.float(2.0, "Bands Multiplier #2", group = GRP_BANDS, inline = "band_2", step = 0.5, minval = 0, display = display.none, active = showBand_2)
+bool  showBand_3 = input(false, "", group = GRP_BANDS, inline = "band_3", display = display.none)
+float bandMult_3 = input.float(3.0, "Bands Multiplier #3", group = GRP_BANDS, inline = "band_3", step = 0.5, minval = 0, display = display.none, active = showBand_3)
+
+// ── Alerts ───────────────────────────────────────────────
+bool i_repaint = input.bool(false, "Allow Repainting",      group = GRP_ALERTS)
+bool i_json    = input.bool(false, "JSON Alerts (for bots)", group = GRP_ALERTS)
+
+// ══════════════════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════════════════
+color C_NEUTRAL     = color.rgb(80,  80, 100)
+color C_DASH_BG     = color.rgb(50,  53,  60)
+color C_DASH_BORDER = color.rgb(80,  85,  95)
+color C_DASH_BULL   = color.rgb(80, 140, 255)
+color C_DASH_BEAR   = color.rgb(240, 70,  70)
+color C_DASH_SIGNAL = color.rgb(255,170,  50)
+
+bool is_intraday = timeframe.in_seconds() < 86400
+bool valid_ltf   = timeframe.in_seconds(i_ltf) < timeframe.in_seconds()
+
+// ══════════════════════════════════════════════════════════
+// SESSION BOUNDARY DETECTION
+// UAE Noon  = 12:00 UAE (UTC+4) = 480 min from midnight UAE = 720 min of day
+// NY Close  = 17:30 UAE (UTC+4) = 1050 min of day
+// ══════════════════════════════════════════════════════════
+int _uae_offset_min = 240  // UTC+4 offset in minutes
+int _uae_total_min  = int(time / 60000) + _uae_offset_min
+int _uae_min_of_day = _uae_total_min % 1440
+
+// Trigger minute for each session (first bar AT or AFTER this minute)
+int session_trigger_min = i_session == "NY Close (17:30 → 17:30)" ? 1050 : 720
+
+bool new_day = is_intraday and
+     (_uae_min_of_day >= session_trigger_min and
+      nz(_uae_min_of_day[1], 0) < session_trigger_min)
+
+// ══════════════════════════════════════════════════════════
+// VWAP — anchor detection (unchanged from original TV VWAP)
+// ══════════════════════════════════════════════════════════
+cumVolume = ta.cum(volume)
+if barstate.islast and cumVolume == 0
+    runtime.error("No volume is provided by the data vendor.")
+
+isNewPeriod = switch vwap_anchor
+    "Earnings"  =>
+        new_earnings_actual       = request.earnings(syminfo.tickerid, earnings.actual,       barmerge.gaps_on, barmerge.lookahead_on, ignore_invalid_symbol=true)
+        new_earnings_standardized = request.earnings(syminfo.tickerid, earnings.standardized, barmerge.gaps_on, barmerge.lookahead_on, ignore_invalid_symbol=true)
+        not na(new_earnings_actual) or not na(new_earnings_standardized)
+    "Dividends" =>
+        new_dividends = request.dividends(syminfo.tickerid, dividends.gross, barmerge.gaps_on, barmerge.lookahead_on, ignore_invalid_symbol=true)
+        not na(new_dividends)
+    "Splits"    =>
+        new_split = request.splits(syminfo.tickerid, splits.denominator, barmerge.gaps_on, barmerge.lookahead_on, ignore_invalid_symbol=true)
+        not na(new_split)
+    "Session"   => timeframe.change("D")
+    "Week"      => timeframe.change("W")
+    "Month"     => timeframe.change("M")
+    "Quarter"   => timeframe.change("3M")
+    "Year"      => timeframe.change("12M")
+    "Decade"    => timeframe.change("12M") and year % 10  == 0
+    "Century"   => timeframe.change("12M") and year % 100 == 0
+    => false
+
+isEsdAnchor = vwap_anchor == "Earnings" or vwap_anchor == "Dividends" or vwap_anchor == "Splits"
+if na(vwap_src_raw[1]) and not isEsdAnchor
+    isNewPeriod := true
+
+float vwapValue       = na
+float upperBandValue1 = na
+float lowerBandValue1 = na
+float upperBandValue2 = na
+float lowerBandValue2 = na
+float upperBandValue3 = na
+float lowerBandValue3 = na
+
+if not (hideonDWM and timeframe.isdwm)
+    [_vwap, _stdevUpper, _] = ta.vwap(vwap_src_raw, isNewPeriod, 1)
+    vwapValue    := _vwap
+    stdevAbs      = _stdevUpper - _vwap
+    bandBasis     = calcModeInput == "Standard Deviation" ? stdevAbs : _vwap * 0.01
+    upperBandValue1 := _vwap + bandBasis * bandMult_1
+    lowerBandValue1 := _vwap - bandBasis * bandMult_1
+    upperBandValue2 := _vwap + bandBasis * bandMult_2
+    lowerBandValue2 := _vwap - bandBasis * bandMult_2
+    upperBandValue3 := _vwap + bandBasis * bandMult_3
+    lowerBandValue3 := _vwap - bandBasis * bandMult_3
+
+// ══════════════════════════════════════════════════════════
+// UDT
+// ══════════════════════════════════════════════════════════
+type DayInfo
+    int   start_bar
+    int   end_bar
+    float locked_high
+    float locked_low
+    float locked_bin_sz
+    int   bin_count
+    float poc_price
+    float vah_price
+    float val_price
+    float total_vol
+    float bull_vol
+    float bear_vol
+    bool  is_complete
+
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+var DayInfo[] days        = array.new<DayInfo>()
+var float[]   all_bins    = array.new_float(0)
+var float[]   bull_bins   = array.new_float(0)
+var float[]   bear_bins   = array.new_float(0)
+var int[]     bin_offsets = array.new_int(0)
+
+var polyline[] pool_polys  = array.new<polyline>()
+var line[]     pool_lines  = array.new<line>()
+var label[]    pool_labels = array.new<label>()
+
+var float cur_poc = na
+var float cur_vah = na
+var float cur_val = na
+var int   cur_day = -1
+
+// ══════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════
+add_vol(float[] arr, int offset, int idx, int n_bins, float v) =>
+    int safe = math.max(0, math.min(n_bins - 1, idx))
+    arr.set(offset + safe, arr.get(offset + safe) + v)
+
+method compute_va(DayInfo d, int day_idx) =>
+    int   offset = bin_offsets.get(day_idx)
+    int   n      = d.bin_count
+    float bin_sz = d.locked_bin_sz
+    float d_lo   = d.locked_low
+    if n > 0 and bin_sz > 0
+        float max_v   = 0.0
+        int   max_idx = 0
+        float sum_v   = 0.0
+        for b = 0 to n - 1
+            float v = all_bins.get(offset + b)
+            sum_v  += v
+            if v > max_v
+                max_v   := v
+                max_idx := b
+        d.poc_price := d_lo + (max_idx + 0.5) * bin_sz
+        d.total_vol := sum_v
+        float va_target = sum_v * (i_va_pct / 100.0)
+        float va_vol    = all_bins.get(offset + max_idx)
+        int   up_idx    = max_idx
+        int   dn_idx    = max_idx
+        int   safety    = 0
+        while va_vol < va_target and (up_idx < n - 1 or dn_idx > 0) and safety < 300
+            safety += 1
+            float uv = up_idx < n - 1 ? all_bins.get(offset + up_idx + 1) : 0.0
+            float dv = dn_idx > 0     ? all_bins.get(offset + dn_idx - 1) : 0.0
+            if uv >= dv
+                up_idx += 1
+                va_vol += uv
+            else
+                dn_idx -= 1
+                va_vol += dv
+        d.vah_price := d_lo + (up_idx + 1) * bin_sz
+        d.val_price := d_lo + dn_idx * bin_sz
+
+// ══════════════════════════════════════════════════════════
+// LTF DATA
+// ══════════════════════════════════════════════════════════
+[ltf_c, ltf_v, ltf_o] = request.security_lower_tf(syminfo.tickerid, i_ltf, [close, volume, open])
+
+// ══════════════════════════════════════════════════════════
+// SESSION DETECTION + VOLUME ACCUMULATION
+// ══════════════════════════════════════════════════════════
+if is_intraday
+    if new_day
+        if cur_day >= 0
+            DayInfo prev = days.get(cur_day)
+            prev.is_complete := true
+            prev.end_bar     := bar_index - 1
+            prev.compute_va(cur_day)
+        float s_hi  = high
+        float s_lo  = low
+        float s_bsz = s_hi > s_lo ? (s_hi - s_lo) / i_bins : syminfo.mintick * i_bins
+        DayInfo d = DayInfo.new(
+             start_bar     = bar_index,
+             end_bar       = bar_index,
+             locked_high   = s_hi,
+             locked_low    = s_lo,
+             locked_bin_sz = s_bsz,
+             bin_count     = i_bins,
+             poc_price     = na,
+             vah_price     = na,
+             val_price     = na,
+             total_vol     = 0.0,
+             bull_vol      = 0.0,
+             bear_vol      = 0.0,
+             is_complete   = false)
+        days.push(d)
+        cur_day := days.size() - 1
+        bin_offsets.push(all_bins.size())
+        for _i = 0 to i_bins - 1
+            all_bins.push(0.0)
+            bull_bins.push(0.0)
+            bear_bins.push(0.0)
+        while days.size() > i_days + 1
+            DayInfo old = days.get(0)
+            int old_n   = old.bin_count
+            days.shift()
+            bin_offsets.shift()
+            for _i = 0 to old_n - 1
+                all_bins.shift()
+                bull_bins.shift()
+                bear_bins.shift()
+            for k = 0 to bin_offsets.size() - 1
+                bin_offsets.set(k, bin_offsets.get(k) - old_n)
+            cur_day := days.size() - 1
+
+    if cur_day >= 0
+        DayInfo d  = days.get(cur_day)
+        d.end_bar  := bar_index
+        float new_hi  = math.max(d.locked_high, high)
+        float new_lo  = math.min(d.locked_low,  low)
+        bool  changed = new_hi != d.locked_high or new_lo != d.locked_low
+        if changed
+            float old_lo  = d.locked_low
+            float old_bsz = d.locked_bin_sz
+            float new_bsz = new_hi > new_lo ? (new_hi - new_lo) / i_bins : old_bsz
+            int   off     = bin_offsets.get(cur_day)
+            float[] tmp_all  = array.new_float(i_bins, 0.0)
+            float[] tmp_bull = array.new_float(i_bins, 0.0)
+            float[] tmp_bear = array.new_float(i_bins, 0.0)
+            for b = 0 to i_bins - 1
+                float av = all_bins.get(off + b)
+                float bv = bull_bins.get(off + b)
+                float sv = bear_bins.get(off + b)
+                if av > 0
+                    float old_price = old_lo + (b + 0.5) * old_bsz
+                    int   new_idx   = math.max(0, math.min(i_bins - 1,
+                                      int(math.floor((old_price - new_lo) / new_bsz))))
+                    tmp_all.set(new_idx,  tmp_all.get(new_idx)  + av)
+                    tmp_bull.set(new_idx, tmp_bull.get(new_idx) + bv)
+                    tmp_bear.set(new_idx, tmp_bear.get(new_idx) + sv)
+            for b = 0 to i_bins - 1
+                all_bins.set(off + b,  tmp_all.get(b))
+                bull_bins.set(off + b, tmp_bull.get(b))
+                bear_bins.set(off + b, tmp_bear.get(b))
+            d.locked_high   := new_hi
+            d.locked_low    := new_lo
+            d.locked_bin_sz := new_bsz
+        float s_lo  = d.locked_low
+        float s_bsz = d.locked_bin_sz
+        int   n     = d.bin_count
+        int   off   = bin_offsets.get(cur_day)
+        if valid_ltf and ltf_c.size() > 0
+            for i = 0 to ltf_c.size() - 1
+                float p = ltf_c.get(i)
+                float v = ltf_v.get(i)
+                if i_range_mode == "Clip"
+                    if p < s_lo or p > s_lo + n * s_bsz
+                        continue
+                int idx = int(math.floor((p - s_lo) / s_bsz))
+                add_vol(all_bins, off, idx, n, v)
+                d.total_vol += v
+                if i_delta
+                    if ltf_c.get(i) >= ltf_o.get(i)
+                        add_vol(bull_bins, off, idx, n, v)
+                        d.bull_vol += v
+                    else
+                        add_vol(bear_bins, off, idx, n, v)
+                        d.bear_vol += v
+        else
+            float p = close
+            if not (i_range_mode == "Clip" and (p < s_lo or p > s_lo + n * s_bsz))
+                int idx = int(math.floor((p - s_lo) / s_bsz))
+                add_vol(all_bins, off, idx, n, volume)
+                d.total_vol += volume
+                if i_delta
+                    if close >= open
+                        add_vol(bull_bins, off, idx, n, volume)
+                        d.bull_vol += volume
+                    else
+                        add_vol(bear_bins, off, idx, n, volume)
+                        d.bear_vol += volume
+
+// ══════════════════════════════════════════════════════════
+// LIVE POC / VA
+// ══════════════════════════════════════════════════════════
+if cur_day >= 0 and is_intraday
+    DayInfo live = days.get(cur_day)
+    live.compute_va(cur_day)
+    cur_poc := live.poc_price
+    cur_vah := live.vah_price
+    cur_val := live.val_price
+
+// ══════════════════════════════════════════════════════════
+// ALERT PREREQUISITES
+// ══════════════════════════════════════════════════════════
+bool confirmed  = i_repaint or barstate.isconfirmed
+float atr_val   = ta.atr(14)
+bool  at_poc    = not na(cur_poc) and not na(atr_val) and math.abs(close - cur_poc) <= atr_val * 0.5 and confirmed
+bool  exit_vah  = not na(cur_vah) and close > cur_vah and close[1] <= nz(cur_vah[1], cur_vah) and confirmed
+bool  exit_val  = not na(cur_val) and close < cur_val and close[1] >= nz(cur_val[1], cur_val) and confirmed
+bool  new_day_a = new_day and confirmed
+
+// ══════════════════════════════════════════════════════════
+// DRAWING — rebuild on last bar only
+// ══════════════════════════════════════════════════════════
+if barstate.islast and is_intraday and days.size() > 0
+    while pool_polys.size()  > 0
+        pool_polys.pop().delete()
+    while pool_lines.size()  > 0
+        pool_lines.pop().delete()
+    while pool_labels.size() > 0
+        pool_labels.pop().delete()
+
+    int display_days = math.min(days.size(), i_days)
+    int start_idx    = days.size() - display_days
+
+    for d_idx = start_idx to days.size() - 1
+        DayInfo d = days.get(d_idx)
+        bool is_current = not d.is_complete
+        if is_current and not i_show_current
+            continue
+        int   off   = bin_offsets.get(d_idx)
+        int   n     = d.bin_count
+        float s_lo  = d.locked_low
+        float s_bsz = d.locked_bin_sz
+        if s_bsz <= 0 or n <= 0
+            continue
+        if not d.is_complete
+            d.compute_va(d_idx)
+        float max_v = 0.0
+        for b = 0 to n - 1
+            max_v := math.max(max_v, all_bins.get(off + b))
+        if max_v <= 0
+            continue
+        int day_width = math.max(2, d.end_bar - d.start_bar)
+
+        if i_show_hist
+            if not i_delta
+                chart.point[] pts = array.new<chart.point>()
+                pts.push(chart.point.from_index(d.start_bar, s_lo))
+                for b = 0 to n - 1
+                    float bl = s_lo + b       * s_bsz
+                    float bh = s_lo + (b + 1) * s_bsz
+                    float v  = all_bins.get(off + b)
+                    int   w  = v > 0 ? math.max(1, math.round(v / max_v * day_width)) : 0
+                    pts.push(chart.point.from_index(d.start_bar + w, bl))
+                    pts.push(chart.point.from_index(d.start_bar + w, bh))
+                pts.push(chart.point.from_index(d.start_bar, s_lo + n * s_bsz))
+                pool_polys.push(polyline.new(pts, closed = true,
+                     line_color = color.new(C_NEUTRAL, 100),
+                     fill_color = color.new(C_NEUTRAL, i_transp)))
+            else
+                int[] bw_arr = array.new_int(n, 0)
+                int[] tw_arr = array.new_int(n, 0)
+                for b = 0 to n - 1
+                    float tv = all_bins.get(off + b)
+                    float bv = bull_bins.get(off + b)
+                    int   tw = tv > 0 ? math.max(1, math.round(tv / max_v * day_width)) : 0
+                    int   bw = tv > 0 ? math.round(bv / tv * tw) : 0
+                    bw_arr.set(b, bw)
+                    tw_arr.set(b, tw)
+                chart.point[] bull_pts = array.new<chart.point>()
+                bull_pts.push(chart.point.from_index(d.start_bar, s_lo))
+                for b = 0 to n - 1
+                    float bl = s_lo + b       * s_bsz
+                    float bh = s_lo + (b + 1) * s_bsz
+                    bull_pts.push(chart.point.from_index(d.start_bar + bw_arr.get(b), bl))
+                    bull_pts.push(chart.point.from_index(d.start_bar + bw_arr.get(b), bh))
+                bull_pts.push(chart.point.from_index(d.start_bar, s_lo + n * s_bsz))
+                pool_polys.push(polyline.new(bull_pts, closed = true,
+                     line_color = color.new(C_BULL, 100),
+                     fill_color = color.new(C_BULL, i_transp)))
+                chart.point[] bear_pts = array.new<chart.point>()
+                for b = 0 to n - 1
+                    float bl = s_lo + b       * s_bsz
+                    float bh = s_lo + (b + 1) * s_bsz
+                    bear_pts.push(chart.point.from_index(d.start_bar + bw_arr.get(b), bl))
+                    bear_pts.push(chart.point.from_index(d.start_bar + bw_arr.get(b), bh))
+                for b = n - 1 to 0
+                    float bh = s_lo + (b + 1) * s_bsz
+                    float bl = s_lo + b       * s_bsz
+                    bear_pts.push(chart.point.from_index(d.start_bar + tw_arr.get(b), bh))
+                    bear_pts.push(chart.point.from_index(d.start_bar + tw_arr.get(b), bl))
+                pool_polys.push(polyline.new(bear_pts, closed = true,
+                     line_color = color.new(C_BEAR, 100),
+                     fill_color = color.new(C_BEAR, i_transp)))
+
+        if i_show_poc and not na(d.poc_price)
+            pool_lines.push(line.new(d.start_bar, d.poc_price, d.end_bar, d.poc_price,
+                 color = C_SIGNAL, width = 2))
+        if i_show_va and not na(d.vah_price)
+            pool_lines.push(line.new(d.start_bar, d.vah_price, d.end_bar, d.vah_price,
+                 color = C_BULL, width = 1, style = line.style_dashed))
+        if i_show_va and not na(d.val_price)
+            pool_lines.push(line.new(d.start_bar, d.val_price, d.end_bar, d.val_price,
+                 color = C_BEAR, width = 1, style = line.style_dashed))
+        if i_show_labels and i_show_poc and not na(d.poc_price)
+            pool_labels.push(label.new(d.end_bar, d.poc_price,
+                 str.tostring(d.poc_price, format.mintick),
+                 color = C_SIGNAL, textcolor = color.rgb(30, 30, 30),
+                 style = label.style_label_left, size = size.small))
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+if barstate.islast and i_show_dash
+    string dash_p = switch i_dash_pos
+        "Top Left"     => position.top_left
+        "Bottom Right" => position.bottom_right
+        "Bottom Left"  => position.bottom_left
+        => position.top_right
+
+    string session_label = i_session == "NY Close (17:30 → 17:30)" ? "FR Daily VP (NY Close)" : "FR Daily VP (UAE Noon)"
+
+    var table dash = table.new(dash_p, 2, 6,
+         bgcolor      = C_DASH_BG,
+         border_color = C_DASH_BORDER,
+         border_width = 2,
+         frame_color  = C_DASH_BORDER,
+         frame_width  = 2)
+
+    table.cell(dash, 0, 0, "SmartFX",
+         text_color = C_DASH_BULL, text_size = size.normal, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 0, session_label,
+         text_color = color.white, text_size = size.normal, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+    bool show_curr_data = i_dash_show_current and cur_day >= 0 and not na(cur_poc)
+    bool has_data = show_curr_data
+
+    table.cell(dash, 0, 1, "Max Volume",
+         text_color = color.white, text_size = size.small, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 1, has_data ? str.tostring(cur_poc, format.mintick) : "--",
+         text_color = C_DASH_SIGNAL, text_size = size.small, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+    string va_txt = has_data and not na(cur_val) and not na(cur_vah) ?
+         str.tostring(cur_val, format.mintick) + " — " + str.tostring(cur_vah, format.mintick) : "--"
+    table.cell(dash, 0, 2, "Value Area",
+         text_color = color.white, text_size = size.small, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 2, va_txt,
+         text_color = color.white, text_size = size.small, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+    float  delta_pct = 0.0
+    string delta_txt = "--"
+    color  delta_clr = color.white
+    if has_data
+        DayInfo cd = days.get(cur_day)
+        if cd.total_vol > 0
+            delta_pct := ((cd.bull_vol - cd.bear_vol) / cd.total_vol) * 100
+            delta_txt := (delta_pct >= 0 ? "+" : "") + str.tostring(delta_pct, "#.#") + "% " + (delta_pct >= 0 ? "Buy" : "Sell")
+            delta_clr := delta_pct >= 0 ? C_DASH_BULL : C_DASH_BEAR
+    table.cell(dash, 0, 3, "Delta",
+         text_color = color.white, text_size = size.small, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 3, delta_txt,
+         text_color = delta_clr, text_size = size.small, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+    string pos_txt = "--"
+    color  pos_clr = color.white
+    if has_data and not na(cur_vah) and not na(cur_val)
+        if close > cur_vah
+            pos_txt := "Above VA"
+            pos_clr := C_DASH_BULL
+        else if close < cur_val
+            pos_txt := "Below VA"
+            pos_clr := C_DASH_BEAR
+        else
+            pos_txt := "Inside VA"
+            pos_clr := C_DASH_SIGNAL
+    table.cell(dash, 0, 4, "Price",
+         text_color = color.white, text_size = size.small, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 4, pos_txt,
+         text_color = pos_clr, text_size = size.small, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+    // VWAP row in dashboard
+    string vwap_txt = not na(vwapValue) ? str.tostring(vwapValue, format.mintick) : "--"
+    color  vwap_clr = not na(vwapValue) ? (close >= vwapValue ? C_DASH_BULL : C_DASH_BEAR) : color.white
+    table.cell(dash, 0, 5, "VWAP",
+         text_color = color.white, text_size = size.small, text_halign = text.align_left,
+         bgcolor = C_DASH_BG)
+    table.cell(dash, 1, 5, vwap_txt,
+         text_color = vwap_clr, text_size = size.small, text_halign = text.align_right,
+         bgcolor = C_DASH_BG)
+
+// ══════════════════════════════════════════════════════════
+// LEGEND
+// ══════════════════════════════════════════════════════════
+if barstate.islast and i_show_lgnd
+    string session_time_lbl = i_session == "NY Close (17:30 → 17:30)" ? "17:30 UAE → 17:30 UAE" : "12:00 UAE → 12:00 UAE"
+
+    var table leg = table.new(position.bottom_left, 2, 6,
+         bgcolor      = C_DASH_BG,
+         border_color = C_DASH_BORDER,
+         border_width = 1,
+         frame_color  = C_DASH_BORDER,
+         frame_width  = 1)
+
+    table.cell(leg, 0, 0, "LEGEND",
+         text_color = C_DASH_BULL, text_size = size.normal,
+         text_halign = text.align_center, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 0, "", text_size = size.small, bgcolor = C_DASH_BG)
+    table.merge_cells(leg, 0, 0, 1, 0)
+
+    table.cell(leg, 0, 1, "━", text_color = C_DASH_SIGNAL, text_size = size.small, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 1, "Max Volume Level (POC)",
+         text_color = color.white, text_size = size.small, bgcolor = C_DASH_BG)
+
+    table.cell(leg, 0, 2, "▮", text_color = C_DASH_BULL, text_size = size.small, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 2, i_delta ? "Buy volume" : "Volume",
+         text_color = color.white, text_size = size.small, bgcolor = C_DASH_BG)
+
+    table.cell(leg, 0, 3, i_delta ? "▮" : "",
+         text_color = C_DASH_BEAR, text_size = size.small, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 3, i_delta ? "Sell volume" : "",
+         text_color = color.white, text_size = size.small, bgcolor = C_DASH_BG)
+
+    table.cell(leg, 0, 4, "━", text_color = #2962FF, text_size = size.small, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 4, "VWAP",
+         text_color = color.white, text_size = size.small, bgcolor = C_DASH_BG)
+
+    table.cell(leg, 0, 5, "SESSION", text_color = color.gray, text_size = size.tiny, bgcolor = C_DASH_BG)
+    table.cell(leg, 1, 5, session_time_lbl, text_color = color.gray, text_size = size.tiny, bgcolor = C_DASH_BG)
+
+// ══════════════════════════════════════════════════════════
+// VWAP PLOTS (unchanged from original)
+// ══════════════════════════════════════════════════════════
+plot(vwapValue, title = "VWAP", color = #2962FF, offset = vwap_offset)
+
+displayBand1 = showBand_1 ? display.all : display.none
+upperBand_1  = plot(upperBandValue1, title = "Upper Band #1", color = color.green, offset = vwap_offset, display = displayBand1, editable = showBand_1)
+lowerBand_1  = plot(lowerBandValue1, title = "Lower Band #1", color = color.green, offset = vwap_offset, display = displayBand1, editable = showBand_1)
+fill(upperBand_1, lowerBand_1, title = "Bands Fill #1", color = color.new(color.green, 95), display = displayBand1, editable = showBand_1)
+
+displayBand2 = showBand_2 ? display.all : display.none
+upperBand_2  = plot(upperBandValue2, title = "Upper Band #2", color = color.olive, offset = vwap_offset, display = displayBand2, editable = showBand_2)
+lowerBand_2  = plot(lowerBandValue2, title = "Lower Band #2", color = color.olive, offset = vwap_offset, display = displayBand2, editable = showBand_2)
+fill(upperBand_2, lowerBand_2, title = "Bands Fill #2", color = color.new(color.olive, 95), display = displayBand2, editable = showBand_2)
+
+displayBand3 = showBand_3 ? display.all : display.none
+upperBand_3  = plot(upperBandValue3, title = "Upper Band #3", color = color.teal, offset = vwap_offset, display = displayBand3, editable = showBand_3)
+lowerBand_3  = plot(lowerBandValue3, title = "Lower Band #3", color = color.teal, offset = vwap_offset, display = displayBand3, editable = showBand_3)
+fill(upperBand_3, lowerBand_3, title = "Bands Fill #3", color = color.new(color.teal, 95), display = displayBand3, editable = showBand_3)
+
+// ══════════════════════════════════════════════════════════
+// VP PLOTS (for alertcondition references)
+// ══════════════════════════════════════════════════════════
+plot(cur_poc, "POC", display = display.none)
+plot(cur_vah, "VAH", display = display.none)
+plot(cur_val, "VAL", display = display.none)
+
+// ══════════════════════════════════════════════════════════
+// ALERTS
+// ══════════════════════════════════════════════════════════
+alertcondition(at_poc,    title = "Price at POC",
+     message = "SmartFX FR-DVP: Price at POC on {{ticker}} ({{interval}}). POC: {{plot(\"POC\")}}")
+alertcondition(exit_vah,  title = "Break Above VAH",
+     message = "SmartFX FR-DVP: Price broke above VAH on {{ticker}} ({{interval}}). VAH: {{plot(\"VAH\")}}")
+alertcondition(exit_val,  title = "Break Below VAL",
+     message = "SmartFX FR-DVP: Price broke below VAL on {{ticker}} ({{interval}}). VAL: {{plot(\"VAL\")}}")
+alertcondition(new_day_a, title = "New Session",
+     message = "SmartFX FR-DVP: New session started on {{ticker}} ({{interval}})")
+
+if i_json and barstate.isconfirmed and barstate.islast
+    string _t  = syminfo.ticker
+    string _tf = timeframe.period
+    if at_poc
+        alert('{"action":"at_poc","ticker":"' + _t + '","price":"' + str.tostring(close, format.mintick) +
+              '","poc":"' + str.tostring(cur_poc, format.mintick) + '","tf":"' + _tf + '","ind":"SmartFX_FRDVP"}',
+              alert.freq_once_per_bar)
+    if exit_vah
+        alert('{"action":"break_vah","ticker":"' + _t + '","price":"' + str.tostring(close, format.mintick) +
+              '","vah":"' + str.tostring(cur_vah, format.mintick) + '","tf":"' + _tf + '","ind":"SmartFX_FRDVP"}',
+              alert.freq_once_per_bar)
+    if exit_val
+        alert('{"action":"break_val","ticker":"' + _t + '","price":"' + str.tostring(close, format.mintick) +
+              '","val":"' + str.tostring(cur_val, format.mintick) + '","tf":"' + _tf + '","ind":"SmartFX_FRDVP"}',
+              alert.freq_once_per_bar)
