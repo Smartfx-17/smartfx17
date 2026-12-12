@@ -405,6 +405,28 @@ const LINKS = {
 };
 
 const TOOLS = [
+   {
+    name: "Daily Volume Profile + VWAP",
+    type: "TradingView",
+    version: "1.0",
+    date: "2026-12-12",
+    desc: "Educational tool showing each day's volume profile, Point of Control, value area figures and VWAP.",
+    file: "downloads/tradingview/fr-daily-vp-vwap.pine.txt",
+    details: `What it does
+Draws a 24-hour volume profile for recent sessions, with the Point of Control (POC) and VWAP. A dashboard shows the value area, delta and price position.
+
+How to use
+1. Tap Download, open the file and copy all the code.
+2. Paste it into the Pine Editor and click Add to chart.
+3. Use a chart from 5 minutes to 1 hour.
+4. Choose a session start: 12:00 or 17:30 UAE time.
+
+Things to know
+Spot forex and gold use tick volume, not true traded volume. Buy and sell volume is estimated from candle direction. The VWAP section is based on TradingView's built-in VWAP.
+
+Educational notice
+For learning only. Not a trade signal, advice or recommendation.`
+  },
   {
     name: "ORB 3-Setup (New York and London)",
     type: "TradingView",
