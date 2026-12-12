@@ -1205,5 +1205,16 @@ function route(){
 window.addEventListener("hashchange",route);
 route();
 </script>
+ <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[download]");
+  if (!a) return;
+  const file = a.getAttribute("href");
+  if (!file.startsWith("downloads/")) return;   // only your tool files
+  const name = file.split("/").pop();
+  window.goatcounter?.count?.({ path: "download-" + name, title: "Download: " + name, event: true });
+});
+</script>
 </body>
 </html>
