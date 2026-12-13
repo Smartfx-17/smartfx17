@@ -406,6 +406,57 @@ const LINKS = {
 
 const TOOLS = [
    {
+    name: "GoToChar: Range Break and Clean-Space Study Tool",
+    type: "TradingView",
+    version: "1.0",
+    date: "2026-12-13",
+    image: "downloads/images/gotochar.png",
+    desc: "Educational tool that marks the recent range, flags choppy markets, checks for clean space to the left, and shows example stop and target levels on 15m and 30m charts.",
+    file: "downloads/tradingview/gotochar.pine.txt",
+    details: `What it does
+Marks the recent price range, checks whether the market is choppy, and looks to the left of the chart to see if there is clean space before the next busy price area. When a candle closes outside the range and there is enough clean space, it labels the chart so you can study the setup.
+
+How it works
+1. Range: the high and low of the last 8 closed candles form the resistance and support lines.
+2. Chop filter: a range of 25 pips or less on forex (75 on other markets), or more than 5 colour changes inside the range, is marked as chop (orange). Break labels are skipped in chop.
+3. Break: a candle closes outside the range in the direction of its body.
+4. Look left: the tool scans up to 120 candles back for crowded price areas (8 or more candle bodies overlapping, or 3 or more wick rejections). Forex needs at least 40 pips of clean space. Other markets use 100 pips by default.
+5. Entry timing (your choice): Break candle (default), Retest or Next candle. Retest waits up to 6 candles.
+6. Example levels: the stop sits beyond the break candle with a small buffer (2 pips on forex) and at least 1 ATR from the close. The target is the end of the clean space, or 2R if the space is wide open. Setups where the target is closer than 2R are skipped.
+
+Optional filters
+- Shrinking body before the break, shown with small yellow circles.
+- New York session 08:00 to 12:00 New York time (blue), and an open caution window 07:45 to 08:30 (purple). You can show labels only in the New York session. Daylight saving is handled automatically.
+
+What you see on the chart
+- Range support and resistance lines.
+- A label with the clean space size and example SL and TP, plus entry, stop and target lines.
+- A small table with the range size in pips, a timeframe check, and a status that explains why a break was skipped.
+- A table of the last 10 setups with simulated results.
+- Alerts for bullish and bearish setups.
+
+How to use
+1. Tap Download, open the file and copy all the code.
+2. Paste it into the Pine Editor and click Add to chart.
+3. Use a 15 minute or 30 minute chart. On other timeframes it shows "Use 15m or 30m".
+4. Try the entry timing options and compare what each one would have done on past candles.
+
+Study ideas
+- Look at the Status line on skipped breaks: was it chop, too little clean space, or the target too close?
+- Compare breaks with a lot of clean space against breaks that stalled at a busy area.
+- Compare the three entry timing modes on the same breaks.
+
+Things to know
+- Only for 15m and 30m charts. Pip size is set automatically for forex, gold and silver, and can be overridden in the settings.
+- Labels appear after the candle closes, so they are never on the live candle.
+- In the history table, if one candle touches both the stop and the target, it is counted as a loss.
+- The history table is simulated. It ignores spread, slippage and real execution.
+- The default time zone for the table is Asia/Dubai. You can change it in the settings.
+
+Educational notice
+This tool is for learning only. It is not a trade signal, advice or recommendation, and it does not tell you when to buy or sell. Simulated results do not guarantee future results. Use a demo account and make your own decisions.`
+  },
+   {
     name: "Daily Volume Profile + VWAP",
     type: "TradingView",
     version: "2.0",
