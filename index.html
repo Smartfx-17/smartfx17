@@ -408,6 +408,50 @@ const TOOLS = [
    {
     name: "Daily Volume Profile + VWAP",
     type: "TradingView",
+    version: "2.0",
+    date: "2026-12-13",
+    desc: "Study where trading volume built up each day, from the London or New York open, with POC, value area and VWAP.",
+    file: "downloads/tradingview/fr-daily-vp-vwap.pine.txt",
+    details: `What it does
+Draws a volume profile for each day, showing which price levels had the most activity. Each day runs from one session open to the next.
+
+What you see
+- Volume profile: buy and sell volume at each price level for recent days (7 by default).
+- POC (Point of Control): the price with the most volume, shown as an orange line.
+- Value area: the price range holding about 70% of the volume. Its lines can be switched on in the settings.
+- VWAP: the volume-weighted average price, reset at the same session open, with optional bands.
+- Dashboard: POC, value area, buy and sell balance, price position and VWAP for the current session.
+
+Session choices
+- London Open: 08:00 London time (default).
+- New York Open: 08:00 New York time.
+- New York Stock Open: 09:30 New York time.
+Daylight saving is handled automatically.
+
+How to use
+1. Tap Download, open the file and copy all the code.
+2. Paste it into the Pine Editor and click Add to chart.
+3. Use a chart from 5 minutes to 1 hour.
+4. Choose your session start in the settings.
+5. To see today's profile while it builds, turn on Show Current Session VP.
+
+Study ideas
+- Watch how price behaves when it returns to an earlier POC.
+- Compare days when price stays inside the value area with days when it breaks out.
+- See how price reacts around VWAP after the session opens.
+
+Alerts
+Price at POC, break above the value area, break below it, and new session.
+
+Things to know
+Spot forex and gold use tick volume, not true traded volume. Buy and sell volume is estimated from candle direction. A level is not a guarantee that price will react. The VWAP part is based on TradingView's built-in VWAP.
+
+Educational notice
+This tool is for learning only. It is not a trade signal, advice or recommendation. Use a demo account and make your own decisions.`
+  },
+   {
+    name: "Daily Volume Profile + VWAP",
+    type: "TradingView",
     version: "1.0",
     date: "2026-12-12",
     desc: "Educational tool showing each day's volume profile, Point of Control, value area figures and VWAP.",
